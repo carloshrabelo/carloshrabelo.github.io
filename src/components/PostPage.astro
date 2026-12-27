@@ -67,6 +67,12 @@ const jsonLd = {
   </article>
 </BaseLayout>
 
+<script>
+  import { setupCompare } from "../scripts/compare"
+
+  setupCompare()
+</script>
+
 <style>
   /* Wide code blocks scroll inside the post instead of widening the page. */
   :global(.container:has(.post)) {

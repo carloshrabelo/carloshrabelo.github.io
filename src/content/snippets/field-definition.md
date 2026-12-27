@@ -5,8 +5,8 @@ title:
   pt: "FieldDefinition e useFieldResolver"
   en: "FieldDefinition and useFieldResolver"
 about:
-  pt: 'Descreve uma tela de detalhes como dados: cada FieldDefinition diz onde está o valor (value, um caminho como "profile.name" conferido pelo TypeScript), o rótulo (uma chave de tradução ou uma função), quando aparece (visible), o padrão (defaultValue) e a formatação (transform). createFieldResolver é uma função pura; useFieldResolver junta a tradução e memoriza. undefined some sempre, e null e "" somem por padrão (exclude).'
-  en: 'Describes a details screen as data: each FieldDefinition says where its value is (value, a path like "profile.name" checked by TypeScript), its label (a translation key or a function), when it shows (visible), its default (defaultValue) and its formatting (transform). createFieldResolver is a pure function; useFieldResolver adds translation and memoizes. undefined always drops out, and null and "" do by default (exclude).'
+  pt: 'Descreve uma tela de detalhes como dados: cada FieldDefinition diz onde está o valor (value, um caminho como "profile.name" conferido pelo TypeScript), o rótulo (uma chave de tradução ou uma função), quando aparece (visible), o padrão (defaultValue) e a formatação (transform). createFieldResolver é uma função pura; useFieldResolver junta a tradução e memoriza. undefined some sempre, e null e "" somem por padrão (exclude). O switch em UserDetails mostra a mesma tela escrita à mão: sem o resolver, a lógica se espalha em ternários pela view; com ele, fica num lugar só e a view é um map sem if/else.'
+  en: 'Describes a details screen as data: each FieldDefinition says where its value is (value, a path like "profile.name" checked by TypeScript), its label (a translation key or a function), when it shows (visible), its default (defaultValue) and its formatting (transform). createFieldResolver is a pure function; useFieldResolver adds translation and memoizes. undefined always drops out, and null and "" do by default (exclude). The switch on UserDetails shows the same screen written by hand: without the resolver the logic spreads through the view as ternaries; with it, the logic sits in one place and the view is a map with no if/else.'
 tags: [TypeScript, React, Vitest]
 ---
 
@@ -299,3 +299,60 @@ export function UserDetails({ user }: { user: User }) {
   )
 }
 ```
+
+<details class="compare">
+<summary>useFieldResolver</summary>
+
+```tsx
+import { useTranslation } from "react-i18next"
+
+import { StatusBadge } from "./StatusBadge"
+
+type User = {
+  id: string
+  status: "active" | "invited" | "disabled"
+  profile: { name: string; email: string; phone?: string | null }
+  createdAt: string
+}
+
+// Without the resolver: every row repeats the markup, the translation and
+// the empty check, and adding a field means editing the JSX.
+export function UserDetails({ user }: { user: User }) {
+  const { t } = useTranslation("users")
+  const { profile, status, createdAt } = user
+  return (
+    <dl>
+      {profile.name ? (
+        <div>
+          <dt>{t("fields.name")}</dt>
+          <dd>{profile.name}</dd>
+        </div>
+      ) : null}
+      {profile.email ? (
+        <div>
+          <dt>{t("fields.email")}</dt>
+          <dd>{profile.email}</dd>
+        </div>
+      ) : null}
+      <div>
+        <dt>{t("fields.phone")}</dt>
+        <dd>{profile.phone ?? "—"}</dd>
+      </div>
+      <div>
+        <dt>{t("fields.status")}</dt>
+        <dd>
+          <StatusBadge status={status}>{t(`status.${status}`)}</StatusBadge>
+        </dd>
+      </div>
+      <div>
+        <dt>
+          {t(status === "invited" ? "fields.invitedOn" : "fields.memberSince")}
+        </dt>
+        <dd>{new Date(createdAt).toLocaleDateString()}</dd>
+      </div>
+    </dl>
+  )
+}
+```
+
+</details>

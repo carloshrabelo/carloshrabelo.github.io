@@ -70,6 +70,46 @@ return (
 )
 ```
 
+<details class="compare">
+<summary>useFieldResolver</summary>
+
+```tsx
+const { t } = useTranslation("users")
+
+return (
+  <dl>
+    {user.profile.name ? (
+      <div>
+        <dt>{t("fields.name")}</dt>
+        <dd>{user.profile.name}</dd>
+      </div>
+    ) : null}
+    <div>
+      <dt>{t("fields.phone")}</dt>
+      <dd>{user.profile.phone ?? "—"}</dd>
+    </div>
+    <div>
+      <dt>{t("fields.status")}</dt>
+      <dd>
+        <StatusBadge status={user.status}>
+          {t(`status.${user.status}`)}
+        </StatusBadge>
+      </dd>
+    </div>
+    {user.status !== "invited" && user.createdAt ? (
+      <div>
+        <dt>{t("fields.memberSince")}</dt>
+        <dd>{new Date(user.createdAt).toLocaleDateString()}</dd>
+      </div>
+    ) : null}
+  </dl>
+)
+```
+
+</details>
+
+Turn the switch off to see the same screen written by hand: every row repeats the markup, the translation and the empty check, and the logic spreads through the JSX as ternaries. With the resolver it is unified in one place, and the view has no `if` at all.
+
 The full code, with tests, is in the [FieldDefinition and useFieldResolver](/snippets/#field-definition) snippet.
 
 ## Why each piece exists
@@ -88,6 +128,7 @@ The full code, with tests, is in the [FieldDefinition and useFieldResolver](/sni
 
 ## What you get
 
+- **The view stays readable.** The empty, visibility and formatting rules live in the resolver, in one place; the screen becomes a `map` with no `if`/`else` or ternary per field, and reads top to bottom.
 - **A new screen is a new list.** The layout already exists; the work is choosing the fields.
 - **The same list serves several places.** The summary drawer uses `USER_FIELDS.slice(0, 4)`, the full page uses all of it, and both format the same way.
 - **Review gets easy.** A field diff is one line per field, not a JSX block.

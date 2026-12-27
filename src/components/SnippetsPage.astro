@@ -151,6 +151,8 @@ const sections = snippetSections
 </BaseLayout>
 
 <script>
+  import { setupCompare } from "../scripts/compare"
+
   // Anchors land below the sticky links, whatever their height.
   const toc = document.querySelector<HTMLElement>(".toc")
   if (toc)
@@ -244,6 +246,9 @@ const sections = snippetSections
     pre.replaceWith(wrap)
     wrap.append(pre, button)
   }
+
+  // A block with another version gets a switch to compare them.
+  setupCompare()
 
   // A test file sits beside its source file, as tabs over the code.
   const filesLabel = list?.dataset.filesLabel ?? "Files"

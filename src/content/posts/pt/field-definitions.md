@@ -70,6 +70,46 @@ return (
 )
 ```
 
+<details class="compare">
+<summary>useFieldResolver</summary>
+
+```tsx
+const { t } = useTranslation("users")
+
+return (
+  <dl>
+    {user.profile.name ? (
+      <div>
+        <dt>{t("fields.name")}</dt>
+        <dd>{user.profile.name}</dd>
+      </div>
+    ) : null}
+    <div>
+      <dt>{t("fields.phone")}</dt>
+      <dd>{user.profile.phone ?? "—"}</dd>
+    </div>
+    <div>
+      <dt>{t("fields.status")}</dt>
+      <dd>
+        <StatusBadge status={user.status}>
+          {t(`status.${user.status}`)}
+        </StatusBadge>
+      </dd>
+    </div>
+    {user.status !== "invited" && user.createdAt ? (
+      <div>
+        <dt>{t("fields.memberSince")}</dt>
+        <dd>{new Date(user.createdAt).toLocaleDateString()}</dd>
+      </div>
+    ) : null}
+  </dl>
+)
+```
+
+</details>
+
+Desligue o switch para ver a mesma tela escrita à mão: cada linha repete o markup, a tradução e a checagem de vazio, e a lógica se espalha em ternários pelo JSX. Com o resolver ela fica unificada num lugar só, e a view não tem nenhum `if`.
+
 O código completo, com testes, está no snippet [FieldDefinition e useFieldResolver](/pt/snippets/#field-definition).
 
 ## Por que cada peça existe
@@ -88,6 +128,7 @@ O código completo, com testes, está no snippet [FieldDefinition e useFieldReso
 
 ## O que se ganha
 
+- **A view fica legível.** As regras de vazio, visibilidade e formatação moram no resolver, num lugar só; a tela vira um `map` sem `if`/`else` nem ternário por campo, e lê-se de cima a baixo.
 - **Uma tela nova é uma lista nova.** O layout já existe; o trabalho é decidir os campos.
 - **A mesma lista serve a vários lugares.** O drawer de resumo usa `USER_FIELDS.slice(0, 4)`, a página completa usa tudo, e os dois formatam igual.
 - **Revisão fica fácil.** Um diff de campos é uma linha por campo, não um bloco de JSX.

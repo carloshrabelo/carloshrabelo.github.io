@@ -1,0 +1,67 @@
+/* The switch over a code block that has an alternative version. */
+.compare-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0.5rem 0 0.375rem;
+}
+.compare-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.5rem;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--color-muted-strong);
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.compare-name {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.compare-switch[aria-checked="true"] {
+  color: var(--color-primary-text);
+}
+.compare-switch[aria-checked="false"] .compare-name {
+  text-decoration: line-through;
+}
+.compare-track {
+  position: relative;
+  flex: none;
+  width: 2.25rem;
+  height: 1.25rem;
+  background: var(--color-track);
+  border-radius: 999px;
+  transition: background-color 0.2s;
+}
+.compare-track::after {
+  content: "";
+  position: absolute;
+  top: 0.125rem;
+  left: 0.125rem;
+  width: 1rem;
+  height: 1rem;
+  background: var(--surface);
+  border-radius: 50%;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s;
+}
+.compare-switch[aria-checked="true"] .compare-track {
+  background: var(--color-primary);
+}
+.compare-switch[aria-checked="true"] .compare-track::after {
+  transform: translateX(1rem);
+}
+.compare-switch:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .compare-track,
+  .compare-track::after {
+    transition: none;
+  }
+}
