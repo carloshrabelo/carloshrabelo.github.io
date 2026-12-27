@@ -1,0 +1,18 @@
+order: 2
+title:
+  pt: "PuniUI"
+url: "https://carloshrabelo.dev/puniui/"
+repository: "https://github.com/carloshrabelo/puniui"
+about:
+  pt: "Tema suave e arredondado e conjunto de componentes para shadcn/ui, com modo claro e escuro e documentação em Storybook."
+  en: "A soft, rounded theme and set of custom components for shadcn/ui, in light and dark, documented in Storybook."
+technologies:
+  - "React 19"
+  - "TypeScript"
+  - "Tailwind CSS"
+  - "shadcn/ui"
+  - "Storybook"
+image: "../../assets/projects/puniui.png"
+imageAlt:
+  pt: "Documentação do PuniUI no Storybook, com a lista de componentes"
+  en: "PuniUI documentation in Storybook, with the list of components"

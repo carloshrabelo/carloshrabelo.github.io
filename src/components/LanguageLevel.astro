@@ -48,10 +48,17 @@ const { name, level, value } = Astro.props
       bar.value = 0
       observer.observe(bar)
     })
-    // Never print an empty bar.
-    window.addEventListener("beforeprint", () =>
+    // Never print an empty or half-animated bar: fill them all as soon as
+    // printing starts (beforeprint for the print dialog, the media query for
+    // headless "print to PDF").
+    const fill = () => {
+      observer.disconnect()
       bars.forEach((bar) => (bar.value = Number(bar.dataset.value)))
-    )
+    }
+    window.addEventListener("beforeprint", fill)
+    window.matchMedia("print").addEventListener("change", (event) => {
+      if (event.matches) fill()
+    })
   }
 </script>
 
@@ -86,6 +93,11 @@ const { name, level, value } = Astro.props
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25) inset;
   }
   @media (prefers-reduced-motion: reduce) {
+    .bar[value]::-webkit-progress-value {
+      transition: none;
+    }
+  }
+  @media print {
     .bar[value]::-webkit-progress-value {
       transition: none;
     }

@@ -1,15 +1,7 @@
 ---
 import Icon from "./Icon.astro"
-import { githubUrl, linkedinUrl, profile, whatsappUrl } from "../data/profile"
-
+import { githubUrl, linkedinUrl, profile } from "../data/profile"
 const contacts = [
-  {
-    icon: "phone",
-    href: whatsappUrl,
-    text: profile.phoneLabel,
-    label: "WhatsApp",
-    external: true,
-  },
   {
     icon: "at",
     href: `mailto:${profile.email}`,
@@ -77,22 +69,31 @@ const contacts = [
   @media (min-width: 768px) {
     .contacts {
       display: flex;
+      align-items: center;
     }
   }
   @media print {
     .contacts {
       display: flex;
+      align-items: center;
     }
   }
 
   .contact {
     display: flex;
+    align-items: center;
     flex: 1;
   }
 
   .link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
     color: var(--color-text);
     text-decoration: none;
+  }
+  .link :global(svg) {
+    flex-shrink: 0;
   }
   .link:hover {
     color: var(--color-primary);

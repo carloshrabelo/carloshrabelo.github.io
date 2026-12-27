@@ -1,0 +1,174 @@
+---
+import { getCollection } from "astro:content"
+import { Picture } from "astro:assets"
+import BaseLayout from "../layouts/BaseLayout.astro"
+import Badge from "./Badge.astro"
+import Icon from "./Icon.astro"
+import type { Lang } from "../i18n/ui"
+import { localize, useTranslations } from "../i18n/utils"
+import { renderInlineMarkdown } from "../lib/inline-markdown"
+
+interface Props {
+  lang: Lang
+}
+
+const { lang } = Astro.props
+const t = useTranslations(lang)
+const title = t("personal projects")
+const projects = (await getCollection("personalProjects")).sort(
+  (a, b) => a.data.order - b.data.order
+)
+const hostLabel = (url: string) => url.replace(/^https?:\/\/|\/$/g, "")
+---
+
+<BaseLayout
+  lang={lang}
+  page="projects"
+  title={title}
+  description={t("personal projects.intro")}
+>
+  <div class="intro">
+    <h1 class="page-title">{title}</h1>
+    <p>{t("personal projects.intro")}</p>
+  </div>
+  <div class="grid">
+    {projects.map(({ data }, index) => {
+      const description = localize(data.description, lang) ?? []
+      return (
+        <article class="card">
+          {data.image && (
+            <a
+              class="shot"
+              href={data.url ?? data.repository}
+              target="_blank"
+              rel="noopener noreferrer"
+              tabindex="-1"
+              aria-hidden="true"
+            >
+              <Picture
+                src={data.image}
+                formats={["avif", "webp"]}
+                widths={[480, 720, 960, 1440]}
+                sizes="(min-width: 1170px) calc((100vw - 396px - 4rem) / 2), (min-width: 768px) 50vw, 100vw"
+                alt={localize(data.imageAlt, lang) ?? ""}
+                loading={index === 0 ? "eager" : "lazy"}
+                fetchpriority={index === 0 ? "high" : undefined}
+              />
+            </a>
+          )}
+          <div class="body">
+            <h2>{localize(data.title, lang)}</h2>
+            <div class="links">
+              {data.url && (
+                <a href={data.url} target="_blank" rel="noopener noreferrer">
+                  {hostLabel(data.url)}{" "}
+                  <Icon name="externalLink" class="link-icon" />
+                </a>
+              )}
+              {data.repository && (
+                <a
+                  href={data.repository}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t("project.code")}{" "}
+                  <Icon name="externalLink" class="link-icon" />
+                </a>
+              )}
+            </div>
+            <p>{localize(data.about, lang)}</p>
+            {description.length > 0 && (
+              <ul>
+                {description.map((item) => (
+                  <li set:html={renderInlineMarkdown(item)} />
+                ))}
+              </ul>
+            )}
+            <div class="badges">
+              {data.technologies.map((tech) => (
+                <Badge>{tech}</Badge>
+              ))}
+            </div>
+          </div>
+        </article>
+      )
+    })}
+  </div>
+</BaseLayout>
+
+<style>
+  .intro {
+    padding: var(--padding);
+    border-bottom: 1px dashed var(--color-divider);
+  }
+  .page-title {
+    font-size: 2em;
+    text-transform: uppercase;
+  }
+  .intro p {
+    margin: 0.5rem 0 0;
+    max-width: 60ch;
+  }
+
+  .grid {
+    display: grid;
+    gap: 1.5rem;
+    padding: 1.5rem var(--padding);
+  }
+  @media (min-width: 768px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    box-shadow:
+      0 1px 3px rgba(0, 0, 0, 0.12),
+      0 1px 2px rgba(0, 0, 0, 0.18);
+  }
+  .shot {
+    display: block;
+    border-bottom: 1px solid #e5e5e5;
+  }
+  .shot :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top left;
+  }
+  .body {
+    padding: 0 1rem 1rem;
+  }
+  .body h2 {
+    font-size: 1.5em;
+  }
+  .body p {
+    margin: 0.5rem 0;
+  }
+
+  .links {
+    display: flex;
+    gap: 1rem;
+  }
+  .links a {
+    color: var(--color-primary);
+  }
+  .links a:hover {
+    text-decoration: underline;
+  }
+  .links :global(.link-icon) {
+    vertical-align: -0.1em;
+    font-size: 0.85em;
+  }
+
+  .badges {
+    margin-top: 0.75rem;
+  }
+</style>
