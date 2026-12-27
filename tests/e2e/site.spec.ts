@@ -185,6 +185,13 @@ test.describe("content and i18n", () => {
     }
   })
 
+  test("sitemap is served at both names", async ({ request }) => {
+    for (const path of ["/sitemap.xml", "/sitemap-index.xml"]) {
+      const body = await (await request.get(path)).text()
+      expect(body, path).toContain("https://carloshrabelo.dev/sitemap-0.xml")
+    }
+  })
+
   test("favicons are served", async ({ request }) => {
     for (const path of [
       "/favicon.ico",
