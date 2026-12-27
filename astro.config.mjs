@@ -10,6 +10,13 @@ export default defineConfig({
   trailingSlash: "ignore",
   // Keep selector specificity identical to plain class selectors.
   scopedStyleStrategy: "where",
+  // Code blocks carry both themes; src/styles picks one with light-dark().
+  markdown: {
+    shikiConfig: {
+      themes: { light: "github-light", dark: "github-dark" },
+      defaultColor: false,
+    },
+  },
   // English at the root, Portuguese under /pt/ (see src/i18n/routes.ts).
   // Old URLs from when Portuguese was the default keep working.
   redirects: {

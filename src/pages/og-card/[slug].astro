@@ -11,7 +11,11 @@ import { routes, type PageKey } from "../../i18n/routes"
 import { useTranslations } from "../../i18n/utils"
 
 export function getStaticPaths() {
-  const titles = { home: "curriculum", projects: "personal projects" } as const
+  const titles = {
+    home: "curriculum",
+    projects: "personal projects",
+    snippets: "snippets",
+  } as const
   return (Object.keys(routes) as PageKey[]).flatMap((page) =>
     (Object.keys(languages) as Lang[]).map((lang) => ({
       params: { slug: `${page}-${lang}` },

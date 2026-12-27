@@ -40,6 +40,13 @@ export const ui = {
     "personal projects.nav": "Projetos",
     "personal projects.intro":
       "Projetos que desenvolvo por conta própria, do design ao deploy, para explorar ideias e tecnologias novas.",
+    snippets: "snippets",
+    "snippets.nav": "Snippets",
+    "snippets.intro":
+      "Trechos de código que reaproveito entre projetos: funções utilitárias, hooks e configuração de testes, cada um com os seus testes quando tem.",
+    "snippet.copy": "Copiar código",
+    "snippet.copied": "Copiado",
+    "snippet.files": "Arquivos",
     "cv.download": "Baixar CV (PDF)",
     "source.code": "Código-fonte deste site",
     "project.code": "Código",
@@ -82,6 +89,13 @@ export const ui = {
     "personal projects.nav": "Projects",
     "personal projects.intro":
       "Projects I build on my own, from design to deployment, to explore new ideas and technologies.",
+    snippets: "snippets",
+    "snippets.nav": "Snippets",
+    "snippets.intro":
+      "Code snippets I reuse across projects: utility functions, hooks and test setup, each with its tests when it has them.",
+    "snippet.copy": "Copy code",
+    "snippet.copied": "Copied",
+    "snippet.files": "Files",
     "cv.download": "Download CV (PDF)",
     "source.code": "Source code of this site",
     "project.code": "Code",

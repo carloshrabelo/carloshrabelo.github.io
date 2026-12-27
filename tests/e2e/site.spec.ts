@@ -164,6 +164,65 @@ test.describe("content and i18n", () => {
     )
   })
 
+  test("snippets have their own page, linked from the nav", async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"])
+    await page.goto("/")
+    await page
+      .getByRole("navigation")
+      .getByRole("link", { name: "Snippets" })
+      .click()
+    await expect(page).toHaveURL("/snippets/")
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Snippets" })
+    ).toBeVisible()
+    await expect(
+      page.getByRole("heading", { level: 2, name: "buildUrl" })
+    ).toBeVisible()
+    // Code is highlighted in the page's theme and can be copied.
+    const block = page.locator("#build-url pre").first()
+    await expect(block).toContainText("export const buildUrl")
+    await page
+      .locator("#build-url")
+      .getByRole("button", { name: "Copy code" })
+      .first()
+      .click()
+    await expect(
+      page.locator("#build-url").getByRole("button", { name: "Copied" })
+    ).toBeVisible()
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
+      "export const buildUrl"
+    )
+    // The test file sits beside its source, as tabs.
+    const files = page.locator("#build-url").getByRole("tablist", {
+      name: "Files",
+    })
+    const source = files.getByRole("tab", { name: "buildUrl.ts" })
+    const testTab = files.getByRole("tab", { name: "buildUrl.test.ts" })
+    await expect(source).toHaveAttribute("aria-selected", "true")
+    await expect(
+      page.getByRole("tabpanel", { name: "buildUrl.test.ts" })
+    ).toBeHidden()
+    await testTab.click()
+    await expect(
+      page.getByRole("tabpanel", { name: "buildUrl.test.ts" })
+    ).toContainText("returns the path")
+    await expect(
+      page.getByRole("tabpanel", { name: "buildUrl.ts" })
+    ).toBeHidden()
+    // Arrow keys move between the tabs.
+    await page.keyboard.press("ArrowLeft")
+    await expect(source).toBeFocused()
+    await expect(source).toHaveAttribute("aria-selected", "true")
+    await page.getByRole("link", { name: /Português/ }).click()
+    await expect(page).toHaveURL("/pt/snippets/")
+    await expect(
+      page.getByRole("button", { name: "Copiar código" }).first()
+    ).toBeVisible()
+  })
+
   test("CV download button serves the PDF of the current language", async ({
     page,
     request,
@@ -254,7 +313,14 @@ test.describe("browser language detection", () => {
 test.describe("accessibility", () => {
   test.use({ locale: "en-US" })
 
-  for (const path of ["/", "/pt/", "/projects/", "/pt/projetos/"]) {
+  for (const path of [
+    "/",
+    "/pt/",
+    "/projects/",
+    "/pt/projetos/",
+    "/snippets/",
+    "/pt/snippets/",
+  ]) {
     for (const width of [1440, 375]) {
       test(`${path} at ${width}px has no axe violations`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 })

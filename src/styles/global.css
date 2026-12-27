@@ -134,3 +134,11 @@ strong {
     navigation: auto;
   }
 }
+
+/* Code blocks from Markdown carry both Shiki themes (astro.config.mjs);
+   light-dark() follows the page's color-scheme, so the theme toggle works. */
+.astro-code,
+.astro-code span {
+  color: light-dark(var(--shiki-light), var(--shiki-dark));
+  background-color: light-dark(var(--shiki-light-bg), var(--shiki-dark-bg));
+}

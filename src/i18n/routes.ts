@@ -4,6 +4,7 @@ import type { Lang } from "./ui"
 export const routes = {
   home: { en: "/", "pt-br": "/pt/" },
   projects: { en: "/projects/", "pt-br": "/pt/projetos/" },
+  snippets: { en: "/snippets/", "pt-br": "/pt/snippets/" },
 } as const satisfies Record<string, Record<Lang, string>>
 
 export type PageKey = keyof typeof routes

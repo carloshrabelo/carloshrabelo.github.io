@@ -77,4 +77,20 @@ const personalProjects = defineCollection({
     }),
 })
 
-export const collections = { experience, education, projects, personalProjects }
+const snippets = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/snippets" }),
+  schema: z.object({
+    order: z.number(),
+    title: localized(z.string()),
+    about: localized(z.string()),
+    tags: z.array(z.string()).default([]),
+  }),
+})
+
+export const collections = {
+  experience,
+  education,
+  projects,
+  personalProjects,
+  snippets,
+}
