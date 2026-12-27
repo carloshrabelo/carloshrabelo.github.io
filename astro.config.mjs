@@ -3,6 +3,7 @@ import { defineConfig } from "astro/config"
 import sitemap from "@astrojs/sitemap"
 import cvPdf from "./integrations/cv-pdf.mjs"
 import ogImages from "./integrations/og-images.mjs"
+import { routes } from "./src/i18n/routes.ts"
 
 export default defineConfig({
   site: "https://carloshrabelo.dev",
@@ -29,9 +30,25 @@ export default defineConfig({
     ogImages(),
     sitemap({
       filter: (page) => !page.includes("/og-card/"),
-      i18n: {
-        defaultLocale: "en",
-        locales: { en: "en", pt: "pt-BR" },
+      // Each page lists its other-language versions, including pages whose
+      // paths differ between languages (/projects/ and /pt/projetos/).
+      serialize(item) {
+        const path = new URL(item.url).pathname
+        const pair = Object.values(routes).find(
+          (p) => p.en === path || p["pt-br"] === path
+        )
+        if (pair)
+          item.links = [
+            {
+              lang: "en",
+              url: new URL(pair.en, "https://carloshrabelo.dev").href,
+            },
+            {
+              lang: "pt-BR",
+              url: new URL(pair["pt-br"], "https://carloshrabelo.dev").href,
+            },
+          ]
+        return item
       },
     }),
   ],

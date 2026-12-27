@@ -8,6 +8,10 @@ export const profile = {
   email: "carloshrabelo@hotmail.com",
   github: "carloshrabelo",
   linkedin: "carloshrabelo",
+  /** For search engines (JSON-LD); keep in step with the CV. */
+  city: "Lisbon",
+  country: "PT",
+  employer: { name: "ComplyAdvantage", url: "https://complyadvantage.com/" },
 } as const
 
 export const githubUrl = `https://github.com/${profile.github}/`

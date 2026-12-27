@@ -116,9 +116,22 @@ test.describe("content and i18n", () => {
       "href",
       "https://carloshrabelo.dev/pt/"
     )
-    await expect(
-      page.locator('script[type="application/ld+json"]')
-    ).toHaveCount(1)
+    // Focus: front-end in Lisbon and remote work from Portugal.
+    await expect(page).toHaveTitle(/Front-End Engineer, Lisbon & Remote/)
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      "content",
+      /Lisbon, Portugal.*remote/
+    )
+    const jsonLd = JSON.parse(
+      (await page
+        .locator('script[type="application/ld+json"]')
+        .textContent()) ?? "{}"
+    )
+    expect(jsonLd["@type"]).toBe("ProfilePage")
+    expect(jsonLd.mainEntity.address.addressLocality).toBe("Lisbon")
+    expect(jsonLd.mainEntity.sameAs).toContain(
+      "https://www.linkedin.com/in/carloshrabelo/"
+    )
   })
 
   test("personal projects have their own page, linked from the nav", async ({
@@ -168,7 +181,15 @@ test.describe("content and i18n", () => {
       expect(response.headers()["content-type"]).toContain("pdf")
       // Chromium stores the page <title> as the PDF title: check the language.
       const body = await response.body()
-      const english = body.includes("(Curriculum |")
+      // The PDF /Title is the page title, stored as UTF-16BE hex.
+      const titleHex = Buffer.from(
+        "\ufeffCarlos Henrique Rabelo – Front-End Engineer",
+        "utf16le"
+      )
+        .swap16()
+        .toString("hex")
+        .toUpperCase()
+      const english = body.toString("latin1").toUpperCase().includes(titleHex)
       expect(english).toBe(pdf.endsWith("-en.pdf"))
       // The phone number is in the PDF only (see integrations/cv-pdf.mjs).
       expect(body.includes("tel:+351934905492")).toBe(true)

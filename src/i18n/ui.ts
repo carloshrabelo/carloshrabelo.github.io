@@ -15,7 +15,9 @@ export const ui = {
   "pt-br": {
     "site.title": "Carlos Henrique Rabelo",
     "site.description":
-      "Site pessoal de Engenheiro Front-End, sempre em busca do conhecimento.",
+      "Engenheiro Front-End em Lisboa, Portugal, para trabalho presencial, híbrido ou remoto. Mais de 10 anos com React e TypeScript: design systems e performance.",
+    "seo.home.title":
+      "Carlos Henrique Rabelo – Engenheiro Front-End em Lisboa e remoto",
     "about.desc":
       "Engenheiro Front-End com mais de 10 anos de experiência criando interfaces web com React e TypeScript, com foco em design systems, qualidade de código e performance. Zoukeiro nas horas vagas: assim como a dança, codificação também é uma forma de arte.",
     "cv.summary":
@@ -55,7 +57,9 @@ export const ui = {
   en: {
     "site.title": "Carlos Henrique Rabelo",
     "site.description":
-      "Personal website of a Front-End Engineer, always in pursuit of knowledge.",
+      "Front-End Engineer in Lisbon, Portugal, open to on-site, hybrid or remote work. 10+ years with React and TypeScript: design systems and performance.",
+    "seo.home.title":
+      "Carlos Henrique Rabelo – Front-End Engineer, Lisbon & Remote",
     "about.desc":
       "Front-End Engineer with 10+ years of experience building web interfaces with React and TypeScript, focused on design systems, code quality and performance. Zoukeiro in his spare time: like dance, coding is also an art form.",
     "cv.summary":
