@@ -83,7 +83,7 @@ const snippets = defineCollection({
   loader: glob({ pattern: "**/*.md", base: "./src/content/snippets" }),
   schema: z.object({
     /** Page section, in the order of `snippetSections` (src/i18n/ui.ts). */
-    section: z.enum(["utils", "tanstack", "tests"]),
+    section: z.enum(["utils", "tanstack", "react", "tests"]),
     /** Optional subsection inside the section; consecutive snippets of one group are shown together. */
     group: z.enum(["hooks"]).optional(),
     order: z.number(),

@@ -11,7 +11,7 @@ export const languages = {
 export type Lang = keyof typeof languages
 
 /** Sections of the snippets page, in order. */
-export const snippetSections = ["utils", "tanstack", "tests"] as const
+export const snippetSections = ["utils", "tanstack", "react", "tests"] as const
 export const defaultLang: Lang = "en"
 
 export const ui = {
@@ -59,6 +59,7 @@ export const ui = {
     "blog.back": "Todos os posts",
     "blog.read": "Ler",
     "snippets.tanstack": "TanStack Query",
+    "snippets.react": "React",
     "snippets.tests": "Testes",
     "snippets.group.hooks": "Hooks",
     "cv.download": "Baixar CV (PDF)",
@@ -119,6 +120,7 @@ export const ui = {
     "blog.back": "All posts",
     "blog.read": "Read",
     "snippets.tanstack": "TanStack Query",
+    "snippets.react": "React",
     "snippets.tests": "Tests",
     "snippets.group.hooks": "Hooks",
     "cv.download": "Download CV (PDF)",
