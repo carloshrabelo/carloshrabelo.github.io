@@ -102,3 +102,5 @@ Separo esses hooks de leitura (`useSelect*`) dos hooks de busca (`useGet*`): que
 Batch loading compensa quando muitos componentes independentes pedem itens do mesmo endpoint e esse endpoint aceita vários ids de uma vez. Se a API não aceita lista de ids, ou se a tela sempre precisa de todos os itens, uma busca paginada comum é mais simples.
 
 O resultado na tabela: de dezenas de requisições (ou uma enorme) para uma ou duas, só com quem aparece na tela, sem condições de corrida e sem mudar a forma como cada célula pede o seu dado.
+
+O loader não depende do TanStack Query: o snippet [createBatchLoader](/pt/snippets/#batch-loader) funciona sozinho, com cache, e o [useSelectUser](/pt/snippets/#select-user) reaproveita a mesma função de busca com o cache desligado.

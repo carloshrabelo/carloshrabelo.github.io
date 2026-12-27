@@ -102,3 +102,5 @@ I keep these read hooks (`useSelect*`) apart from the fetch hooks (`useGet*`): a
 Batch loading pays off when many independent components ask for items from the same endpoint and that endpoint accepts several ids at once. If the API doesn't take a list of ids, or the screen always needs every item, a plain paginated query is simpler.
 
 The result in the table: from dozens of requests (or one huge one) down to one or two, with only who is on screen, no race conditions and no change in how each cell asks for its data.
+
+The loader does not depend on TanStack Query: the [createBatchLoader](/snippets/#batch-loader) snippet works on its own, with its cache, and [useSelectUser](/snippets/#select-user) reuses the same batch function with the cache off.
