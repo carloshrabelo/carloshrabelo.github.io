@@ -14,7 +14,7 @@ Migração executada no branch `migration/astro` (ainda não publicada).
 original, ícones SVG extraídos do build antigo, SEO (canonical, hreflang, Open
 Graph, JSON-LD, sitemap, robots), 404 estática, kill switch do service worker
 antigo, Vitest + Playwright (funcional, i18n, axe e regressão visual), oxlint,
-Prettier, `astro check`, CI, deploy via GitHub Actions, Dependabot, README e
+Prettier (depois oxfmt), `astro check` (depois `tsc` do TypeScript 7), CI, deploy via GitHub Actions, Dependabot, README e
 CONTRIBUTING. `npm audit`: 0 vulnerabilidades.
 
 **Paridade visual** (comparação pixel a pixel com o site publicado): pt-BR ≤0,06%

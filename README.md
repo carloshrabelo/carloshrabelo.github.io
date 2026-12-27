@@ -14,10 +14,10 @@
   <a href="https://github.com/carloshrabelo/carloshrabelo.github.io/actions/workflows/deploy.yml"><img alt="Deploy" src="https://github.com/carloshrabelo/carloshrabelo.github.io/actions/workflows/deploy.yml/badge.svg?branch=main" /></a>
   <a href="https://github.com/carloshrabelo/carloshrabelo.github.io/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/carloshrabelo/carloshrabelo.github.io/actions/workflows/ci.yml/badge.svg" /></a>
   <img alt="Astro 7" src="https://img.shields.io/badge/Astro-7-BC52EE?logo=astro&logoColor=white" />
-  <img alt="TypeScript 6" src="https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white" />
+  <img alt="TypeScript 7" src="https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white" />
   <img alt="Playwright" src="https://img.shields.io/badge/Playwright-e2e_%2B_visual-2EAD33?logo=playwright&logoColor=white" />
   <img alt="Vitest 5" src="https://img.shields.io/badge/Vitest-5-6E9F18?logo=vitest&logoColor=white" />
-  <img alt="oxlint" src="https://img.shields.io/badge/oxlint-1-00A4E4" />
+  <img alt="oxlint and oxfmt" src="https://img.shields.io/badge/oxlint_%2B_oxfmt-oxc-00A4E4" />
   <img alt="Node 22" src="https://img.shields.io/badge/Node-22-5FA04E?logo=nodedotjs&logoColor=white" />
   <img alt="GitHub Pages" src="https://img.shields.io/badge/GitHub_Pages-deployed-222?logo=github&logoColor=white" />
 </p>
@@ -58,7 +58,7 @@
 
 ## Stack
 
-Astro 7 (static output, content collections in YAML validated with Zod) · TypeScript 6 · plain CSS with design tokens (`light-dark()`) · Nunito Sans (self-hosted) · `astro:assets` for images · Playwright (PDF, Open Graph images, e2e, accessibility with axe and visual regression) · Vitest · oxlint · Prettier · GitHub Actions and GitHub Pages.
+Astro 7 (static output, content collections in YAML validated with Zod) · TypeScript 7 (type-checks `.astro` files with `@astrojs/ts-content-mapper`) · plain CSS with design tokens (`light-dark()`) · Nunito Sans (self-hosted) · `astro:assets` for images · Playwright (PDF, Open Graph images, e2e, accessibility with axe and visual regression) · Vitest · oxlint · oxfmt · GitHub Actions and GitHub Pages.
 
 ## Running locally
 
@@ -77,9 +77,9 @@ npm run dev
 | `npm run dev`                             | Development server at `http://localhost:4321` (the PDFs are printed on request).                                  |
 | `npm run build`                           | Static site, PDF CVs and Open Graph images in `dist/`.                                                            |
 | `npm run preview`                         | Serves `dist/` locally.                                                                                           |
-| `npm run check`                           | Type check (Astro, TypeScript and the content schemas).                                                           |
+| `npm run check`                           | Type check: `astro sync` then `tsc` (TypeScript 7), including `.astro` files and the content schemas.             |
 | `npm run lint`                            | oxlint.                                                                                                           |
-| `npm run format` / `npm run format:check` | Prettier / only checks, as in CI.                                                                                 |
+| `npm run format` / `npm run format:check` | oxfmt / only checks, as in CI.                                                                                    |
 | `npm test`                                | Unit tests (Vitest): dates, durations, i18n helpers, inline Markdown.                                             |
 | `npm run test:e2e`                        | End-to-end tests (Playwright): content, i18n, redirects, PDF download, accessibility (axe) and visual regression. |
 | `npm run test:e2e:update`                 | Records the macOS visual snapshots again after an intended change.                                                |

@@ -113,19 +113,21 @@ const personJsonLd = {
     {
       /* Portuguese browsers land on the Portuguese version, unless the visitor
          picked a language before (see LanguageSwitcher). */
-      lang === defaultLang && page === "home" && !noindex && <script is:inline>
-        try {
-          const chosen = localStorage.getItem("lang")
-          const browser =
-            (navigator.languages && navigator.languages[0]) ||
-            navigator.language ||
-            ""
-          if (chosen ? chosen === "pt-br" : /^pt\b/i.test(browser))
-            location.replace("/pt/")
-        } catch {
-          /* storage unavailable: stay on the default language */
-        }
-      </script>
+      lang === defaultLang && page === "home" && !noindex && (
+        <script is:inline>
+          try {
+            const chosen = localStorage.getItem("lang")
+            const browser =
+              (navigator.languages && navigator.languages[0]) ||
+              navigator.language ||
+              ""
+            if (chosen ? chosen === "pt-br" : /^pt\b/i.test(browser))
+              location.replace("/pt/")
+          } catch {
+            /* storage unavailable: stay on the default language */
+          }
+        </script>
+      )
     }
   </head>
   <body>
