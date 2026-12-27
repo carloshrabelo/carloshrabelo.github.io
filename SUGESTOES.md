@@ -54,27 +54,28 @@ mesmo padrão das coleções que o site já tem.
 
 ## 4. Visual e experiência
 
-- **Modo escuro.** Respeitando a preferência do sistema, com botão para alternar.
-- **Foto e Open Graph.** Gerar uma imagem de compartilhamento por página (nome,
-  cargo, título da página) para LinkedIn e Slack.
-- **Contraste.** O `#0abde3` sobre fundo claro fica abaixo do WCAG AA em textos
-  pequenos (o teste de contraste está desligado por isso). Uma opção é usar um tom
-  mais escuro só em texto e manter o `#0abde3` em ícones e barras.
-- **Datas relativas.** "1 yr 8 mos" ao lado das datas, como no LinkedIn.
-- **Animação.** Uma única transição entre páginas (View Transitions do Astro).
+- [x] **Modo escuro.** Segue o sistema, com botão na barra do topo; a escolha fica
+      salva no dispositivo.
+- [x] **Open Graph por página.** Imagem 1200×630 por página e idioma, gerada no
+      build (`integrations/og-images.mjs`).
+- [x] **Contraste.** Textos usam `--color-primary-text` (`#067a93` no claro,
+      `#3fd0ef` no escuro); o `#0abde3` fica em ícones, badges e barras.
+- [x] **Duração dos empregos.** "1 yr 8 mos" ao lado das datas.
+- [x] **Transição entre páginas.** View Transitions em CSS, desligada com
+      movimento reduzido.
 
 ## 5. Técnico
 
-- **HTTPS obrigatório no GitHub Pages.** Hoje `https_enforced` está desligado;
-  é só ativar em Settings → Pages → Enforce HTTPS.
-- **Analytics sem cookies.** Plausible, Umami ou Cloudflare Web Analytics, para
-  saber quantas pessoas veem o CV e baixam o PDF (precisa de conta).
-- **Formulário de contato.** Formspree ou similar, ou um link do Cal.com.
-- **RSS.** Se o blog ou o TIL entrarem.
-- **Testes visuais na CI.** Hoje os snapshots são gerados no macOS e a CI pula os
-  testes visuais; dá para gerar snapshots Linux num container do Playwright.
-- **Domínio de e-mail.** Você preferiu manter o hotmail; fica registrado como
-  opção (`contato@carloshrabelo.dev` com encaminhamento grátis no Cloudflare).
+- [x] **HTTPS obrigatório no GitHub Pages.** Ativado.
+- [x] **Testes visuais na CI.** Job `visual` na imagem oficial do Playwright, com
+      snapshots Linux (`npm run test:visual:linux`).
+- [ ] **Analytics sem cookies (você).** Plausible, Umami, GoatCounter ou
+      Cloudflare Web Analytics; precisa criar a conta e me passar o código do site.
+- [ ] **Formulário de contato (você).** Formspree ou similar, ou um link do
+      Cal.com; precisa de conta.
+- [ ] **RSS.** Só faz sentido quando houver blog ou TIL.
+- [ ] **Domínio de e-mail.** Você preferiu manter o hotmail; fica registrado como
+      opção (`contato@carloshrabelo.dev` com encaminhamento grátis no Cloudflare).
 
 ## 6. Divulgação
 
