@@ -22,7 +22,7 @@ animação das barras de idiomas).
 | `npm run build`           | Gera o site estático e os PDFs do CV em `dist/`              |
 | `npm run preview`         | Serve o `dist/` localmente                                   |
 | `npm run check`           | Checagem de tipos (Astro + TypeScript + schemas do conteúdo) |
-| `npm run lint`            | ESLint                                                       |
+| `npm run lint`            | oxlint                                                       |
 | `npm run format`          | Prettier                                                     |
 | `npm test`                | Testes unitários (Vitest)                                    |
 | `npm run test:e2e`        | Testes end-to-end, acessibilidade e regressão visual         |

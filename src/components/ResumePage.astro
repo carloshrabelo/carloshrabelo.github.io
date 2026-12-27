@@ -20,13 +20,13 @@ interface Props {
 const { lang } = Astro.props
 const t = useTranslations(lang)
 
-const experience = (await getCollection("experience")).sort((a, b) =>
+const experience = (await getCollection("experience")).toSorted((a, b) =>
   b.data.start.localeCompare(a.data.start)
 )
-const education = (await getCollection("education")).sort(
+const education = (await getCollection("education")).toSorted(
   (a, b) => a.data.order - b.data.order
 )
-const projects = (await getCollection("projects")).sort(
+const projects = (await getCollection("projects")).toSorted(
   (a, b) => a.data.order - b.data.order
 )
 ---

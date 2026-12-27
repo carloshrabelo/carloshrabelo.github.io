@@ -13,7 +13,10 @@ export default function cvPdf({ pages }) {
     name: "cv-pdf",
     hooks: {
       "astro:server:setup": ({ server, logger }) => {
-        server.middlewares.use(async (req, res, next) => {
+        server.middlewares.use((req, res, next) => {
+          servePdf(req, res, next).catch(next)
+        })
+        async function servePdf(req, res, next) {
           const pathname = new URL(req.url ?? "/", "http://localhost").pathname
           const entry = pages.find(({ file }) => pathname === `/${file}`)
           if (!entry) return next()
@@ -26,7 +29,7 @@ export default function cvPdf({ pages }) {
             logger.error(`Could not print ${entry.file}: ${error}`)
             next(error)
           }
-        })
+        }
       },
 
       "astro:build:done": async ({ dir, logger }) => {
