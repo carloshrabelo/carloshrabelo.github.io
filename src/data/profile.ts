@@ -27,8 +27,8 @@ export const social: { label: string; href: string; icon: IconName }[] = [
   { label: "GitHub", href: githubUrl, icon: "githubAlt" },
 ]
 
-/** Spoken languages, value = progress bar percentage. */
+/** Spoken languages, value = filled segments out of 5. */
 export const spokenLanguages = [
-  { name: "portuguese", level: "native", value: 100 },
-  { name: "english", level: "fluent", value: 95 },
+  { name: "portuguese", level: "native", value: 5 },
+  { name: "english", level: "fluent", value: 4 },
 ] as const

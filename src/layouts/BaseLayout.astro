@@ -6,6 +6,8 @@ import { githubUrl, linkedinUrl, profile, sourceCodeUrl } from "../data/profile"
 import { routes, type PageKey } from "../i18n/routes"
 import { defaultLang, languages, type Lang } from "../i18n/ui"
 import { useTranslations } from "../i18n/utils"
+import "@fontsource-variable/nunito-sans"
+import nunitoLatin from "@fontsource-variable/nunito-sans/files/nunito-sans-latin-wght-normal.woff2?url"
 import "../styles/global.css"
 
 interface Props {
@@ -47,6 +49,13 @@ const personJsonLd = {
     <meta name="description" content={metaDescription} />
     <meta name="author" content={profile.name} />
     <meta name="theme-color" content="#222f3e" />
+    <link
+      rel="preload"
+      href={nunitoLatin}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/icons/icon-180x180.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
