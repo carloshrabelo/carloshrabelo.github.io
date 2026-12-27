@@ -1,5 +1,6 @@
 ---
-order: 5
+section: tests
+order: 3
 title:
   pt: Setup do Vitest com MSW
   en: Vitest setup with MSW

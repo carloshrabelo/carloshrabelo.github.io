@@ -1,4 +1,5 @@
 ---
+section: utils
 order: 2
 title:
   pt: sanitizeObject

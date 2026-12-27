@@ -1,5 +1,6 @@
 ---
-order: 4
+section: tests
+order: 1
 title:
   pt: buildSetupHook
   en: buildSetupHook

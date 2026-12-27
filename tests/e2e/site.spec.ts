@@ -178,8 +178,13 @@ test.describe("content and i18n", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "Snippets" })
     ).toBeVisible()
+    // Snippets are grouped in sections.
+    for (const section of ["Utilities", "TanStack Query", "Tests"])
+      await expect(
+        page.getByRole("heading", { level: 2, name: section })
+      ).toBeVisible()
     await expect(
-      page.getByRole("heading", { level: 2, name: "buildUrl" })
+      page.getByRole("heading", { level: 3, name: "buildUrl" })
     ).toBeVisible()
     // Code is highlighted in the page's theme and can be copied.
     const block = page.locator("#build-url pre").first()

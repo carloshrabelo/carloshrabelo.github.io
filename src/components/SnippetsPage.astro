@@ -2,7 +2,8 @@
 import { getCollection, render } from "astro:content"
 import BaseLayout from "../layouts/BaseLayout.astro"
 import Badge from "./Badge.astro"
-import type { Lang } from "../i18n/ui"
+import Icon from "./Icon.astro"
+import { snippetSections, type Lang } from "../i18n/ui"
 import { localize, useTranslations } from "../i18n/utils"
 
 interface Props {
@@ -12,11 +13,18 @@ interface Props {
 const { lang } = Astro.props
 const t = useTranslations(lang)
 const title = t("snippets.nav")
-const snippets = await Promise.all(
+const entries = await Promise.all(
   (await getCollection("snippets"))
     .toSorted((a, b) => a.data.order - b.data.order)
     .map(async (entry) => ({ entry, Content: (await render(entry)).Content }))
 )
+const sections = snippetSections
+  .map((key) => ({
+    key,
+    title: t(`snippets.${key}`),
+    snippets: entries.filter(({ entry }) => entry.data.section === key),
+  }))
+  .filter((section) => section.snippets.length > 0)
 ---
 
 <BaseLayout
@@ -31,9 +39,18 @@ const snippets = await Promise.all(
   </div>
   <nav class="toc" aria-label={title}>
     <ul>
-      {snippets.map(({ entry }) => (
-        <li>
-          <a href={`#${entry.id}`}>{localize(entry.data.title, lang)}</a>
+      {sections.map((section) => (
+        <li class="toc-group">
+          <a class="toc-section" href={`#${section.key}`}>
+            {section.title}
+          </a>
+          <ul>
+            {section.snippets.map(({ entry }) => (
+              <li>
+                <a href={`#${entry.id}`}>{localize(entry.data.title, lang)}</a>
+              </li>
+            ))}
+          </ul>
         </li>
       ))}
     </ul>
@@ -44,21 +61,41 @@ const snippets = await Promise.all(
     data-copied-label={t("snippet.copied")}
     data-files-label={t("snippet.files")}
   >
-    {snippets.map(({ entry, Content }) => (
-      <article class="snippet" id={entry.id}>
-        <h2>
-          <a href={`#${entry.id}`}>{localize(entry.data.title, lang)}</a>
+    {sections.map((section) => (
+      <section class="group" aria-labelledby={section.key}>
+        <h2 class="group-title" id={section.key}>
+          {section.title}
         </h2>
-        <p>{localize(entry.data.about, lang)}</p>
-        <div class="badges">
-          {entry.data.tags.map((tag) => (
-            <Badge>{tag}</Badge>
-          ))}
-        </div>
-        <div class="code">
-          <Content />
-        </div>
-      </article>
+        {section.snippets.map(({ entry, Content }) => (
+          <article class="snippet" id={entry.id}>
+            <h3>
+              <a href={`#${entry.id}`}>{localize(entry.data.title, lang)}</a>
+            </h3>
+            <p>{localize(entry.data.about, lang)}</p>
+            <div class="meta">
+              <div class="badges">
+                {entry.data.tags.map((tag) => (
+                  <Badge>{tag}</Badge>
+                ))}
+              </div>
+              {entry.data.source && (
+                <a
+                  class="source"
+                  href={entry.data.source}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t("snippet.source")}{" "}
+                  <Icon name="externalLink" class="link-icon" />
+                </a>
+              )}
+            </div>
+            <div class="code">
+              <Content />
+            </div>
+          </article>
+        ))}
+      </section>
     ))}
   </div>
 </BaseLayout>
@@ -66,10 +103,9 @@ const snippets = await Promise.all(
 <script>
   // Mark the link of the snippet being read.
   const links = new Map(
-    [...document.querySelectorAll<HTMLAnchorElement>(".toc a")].map((a) => [
-      a.hash.slice(1),
-      a,
-    ])
+    [...document.querySelectorAll<HTMLAnchorElement>(".toc li li a")].map(
+      (a) => [a.hash.slice(1), a]
+    )
   )
   const visible = new Set<string>()
   const observer = new IntersectionObserver(
@@ -82,7 +118,7 @@ const snippets = await Promise.all(
       for (const [id, link] of links) {
         if (id === current) {
           link.setAttribute("aria-current", "true")
-          const bar = link.closest("ul")
+          const bar = link.closest(".toc")?.querySelector("ul")
           bar?.scrollTo({
             left: link.offsetLeft - (bar.clientWidth - link.offsetWidth) / 2,
           })
@@ -206,7 +242,7 @@ const snippets = await Promise.all(
     background: var(--bg);
     border-bottom: 1px solid var(--color-hairline);
   }
-  .toc ul {
+  .toc > ul {
     display: flex;
     gap: 0.25rem;
     margin: 0;
@@ -218,6 +254,29 @@ const snippets = await Promise.all(
   .toc li {
     flex: none;
     padding: 0;
+  }
+  .toc-group {
+    display: flex;
+    align-items: center;
+  }
+  .toc-group + .toc-group {
+    margin-left: 0.5rem;
+    padding-left: 0.75rem;
+    border-left: 1px solid var(--color-divider);
+  }
+  .toc-group ul {
+    display: flex;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .toc .toc-section {
+    font-size: 0.75em;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-muted-strong);
   }
   .toc a {
     display: block;
@@ -231,7 +290,7 @@ const snippets = await Promise.all(
     font-weight: 700;
   }
   .toc a,
-  .snippet h2 a {
+  .snippet h3 a {
     color: var(--color-primary-text);
   }
   .toc a:hover {
@@ -268,23 +327,52 @@ const snippets = await Promise.all(
         0 1px 3px rgba(0, 0, 0, 0.12);
     }
   }
-  .snippet h2 {
+  .snippet h3 {
     font-size: 1.5em;
     font-weight: 850;
     letter-spacing: -0.01em;
   }
-  .snippet h2 a {
+  .snippet h3 a {
     color: inherit;
   }
-  .snippet h2 a:hover {
+  .snippet h3 a:hover {
     color: var(--color-primary-text);
   }
   .snippet > p {
     margin: 0.5rem 0;
     max-width: 70ch;
   }
-  .badges {
+  .group {
+    display: grid;
+    gap: 1.5rem;
+    min-width: 0;
+  }
+  .group-title {
+    margin: 0.5rem 0 -0.5rem;
+    font-size: 1.125em;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-muted-strong);
+    scroll-margin-top: calc(var(--topbar-height) + 4rem);
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1rem;
     margin-top: 0.5rem;
+  }
+  .source {
+    font-size: 0.875em;
+    color: var(--color-primary-text);
+  }
+  .source:hover {
+    text-decoration: underline;
+  }
+  .source :global(.link-icon) {
+    vertical-align: -0.1em;
+    font-size: 0.85em;
   }
 
   /* File names written as **`name.ts`** above each block */

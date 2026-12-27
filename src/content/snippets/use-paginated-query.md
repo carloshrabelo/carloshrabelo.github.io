@@ -1,5 +1,6 @@
 ---
-order: 3
+section: tanstack
+order: 1
 title:
   pt: useGetClientUsers
   en: useGetClientUsers

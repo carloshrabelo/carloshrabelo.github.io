@@ -9,6 +9,9 @@ export const languages = {
 } as const
 
 export type Lang = keyof typeof languages
+
+/** Sections of the snippets page, in order. */
+export const snippetSections = ["utils", "tanstack", "tests"] as const
 export const defaultLang: Lang = "en"
 
 export const ui = {
@@ -47,6 +50,10 @@ export const ui = {
     "snippet.copy": "Copiar código",
     "snippet.copied": "Copiado",
     "snippet.files": "Arquivos",
+    "snippet.source": "Código original",
+    "snippets.utils": "Utilitários",
+    "snippets.tanstack": "TanStack Query",
+    "snippets.tests": "Testes",
     "cv.download": "Baixar CV (PDF)",
     "source.code": "Código-fonte deste site",
     "project.code": "Código",
@@ -96,6 +103,10 @@ export const ui = {
     "snippet.copy": "Copy code",
     "snippet.copied": "Copied",
     "snippet.files": "Files",
+    "snippet.source": "Original code",
+    "snippets.utils": "Utilities",
+    "snippets.tanstack": "TanStack Query",
+    "snippets.tests": "Tests",
     "cv.download": "Download CV (PDF)",
     "source.code": "Source code of this site",
     "project.code": "Code",

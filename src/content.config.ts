@@ -80,10 +80,14 @@ const personalProjects = defineCollection({
 const snippets = defineCollection({
   loader: glob({ pattern: "**/*.md", base: "./src/content/snippets" }),
   schema: z.object({
+    /** Page section, in the order of `snippetSections` (src/i18n/ui.ts). */
+    section: z.enum(["utils", "tanstack", "tests"]),
     order: z.number(),
     title: localized(z.string()),
     about: localized(z.string()),
     tags: z.array(z.string()).default([]),
+    /** Where the code comes from, when it is a published project. */
+    source: z.url().optional(),
   }),
 })
 
