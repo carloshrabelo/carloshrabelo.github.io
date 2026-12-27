@@ -19,7 +19,8 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: "npm run build && npm run preview -- --port 4322 --ignore-lock",
+    command:
+      "CV_NOW=2026-12-01 npm run build && npm run preview -- --port 4322 --ignore-lock",
     url: "http://localhost:4322",
     // A dedicated port, so an `astro dev` server on 4321 is never picked up
     // (the dev server does not have the generated PDFs).

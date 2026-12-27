@@ -1,0 +1,107 @@
+---
+// Social preview cards (1200×630). Rendered as HTML at build time and turned
+// into /og/<page>-<lang>.png by integrations/og-images.mjs; the HTML itself
+// is removed from the output.
+import "@fontsource-variable/nunito-sans"
+import "../../styles/global.css"
+import Avatar from "../../components/Avatar.astro"
+import { profile } from "../../data/profile"
+import { languages, type Lang } from "../../i18n/ui"
+import { routes, type PageKey } from "../../i18n/routes"
+import { useTranslations } from "../../i18n/utils"
+
+export function getStaticPaths() {
+  const titles = { home: "curriculum", projects: "personal projects" } as const
+  return (Object.keys(routes) as PageKey[]).flatMap((page) =>
+    (Object.keys(languages) as Lang[]).map((lang) => ({
+      params: { slug: `${page}-${lang}` },
+      props: { page, lang, titleKey: titles[page] },
+    }))
+  )
+}
+
+const { page, lang, titleKey } = Astro.props
+const t = useTranslations(lang)
+const url = new URL(routes[page][lang], Astro.site)
+---
+
+<html lang={languages[lang].htmlLang} data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>{profile.name}</title>
+  </head>
+  <body>
+    <main class="card">
+      <div class="avatar">
+        <Avatar id="og" />
+      </div>
+      <div class="text">
+        <p class="page">{t(titleKey)}</p>
+        <h1>{profile.name}</h1>
+        <p class="headline">{t("headline")}</p>
+        <p class="location">{t("location")}</p>
+        <p class="url">{url.host + url.pathname.replace(/\/$/, "")}</p>
+      </div>
+    </main>
+  </body>
+</html>
+
+<style>
+  html,
+  body {
+    margin: 0;
+    width: 1200px;
+    height: 630px;
+    overflow: hidden;
+  }
+  .card {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 64px;
+    width: 1200px;
+    height: 630px;
+    padding: 72px 88px;
+    background: var(--aside-bg);
+    color: #fff;
+    border-left: 16px solid var(--color-primary);
+  }
+  .avatar {
+    flex: 0 0 300px;
+  }
+  .text p,
+  .text h1 {
+    margin: 0;
+  }
+  .text .page {
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--color-primary);
+  }
+  .text .page::first-letter {
+    text-transform: uppercase;
+  }
+  .text h1 {
+    margin-top: 12px;
+    font-size: 64px;
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+  }
+  .text .headline {
+    margin-top: 24px;
+    font-size: 38px;
+    font-weight: 700;
+  }
+  .text .location {
+    margin-top: 6px;
+    font-size: 30px;
+    color: var(--aside-color);
+  }
+  .text .url {
+    margin-top: 40px;
+    font-size: 26px;
+    color: var(--aside-color);
+  }
+</style>

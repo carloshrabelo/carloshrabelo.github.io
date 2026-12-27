@@ -3,6 +3,7 @@ import { Picture } from "astro:assets"
 import logo from "../assets/logo.png"
 import Avatar from "./Avatar.astro"
 import LanguageSwitcher from "./LanguageSwitcher.astro"
+import ThemeToggle from "./ThemeToggle.astro"
 import type { Lang } from "../i18n/ui"
 import { routes, type PageKey } from "../i18n/routes"
 import { profile } from "../data/profile"
@@ -16,7 +17,10 @@ const { lang, page } = Astro.props
 ---
 
 <header class="top">
-  <LanguageSwitcher lang={lang} page={page} />
+  <div class="actions">
+    <ThemeToggle lang={lang} />
+    <LanguageSwitcher lang={lang} page={page} />
+  </div>
   <a class="home" href={routes.home[lang]} aria-label={profile.name}>
     <Avatar id="top" style="width: 40px; margin-right: 10px" />
     <Picture
@@ -34,6 +38,11 @@ const { lang, page } = Astro.props
 </header>
 
 <style>
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
   .top {
     color: #fff;
     background: var(--aside-bg);

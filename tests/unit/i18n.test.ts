@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import {
   formatMonth,
   formatPeriod,
+  formatDuration,
   getLangFromUrl,
   localize,
 } from "../../src/i18n/utils"
@@ -81,5 +82,26 @@ describe("renderInlineMarkdown", () => {
     expect(renderInlineMarkdown("[x](javascript:alert(1))")).toBe(
       "[x](javascript:alert(1))"
     )
+  })
+})
+
+describe("formatDuration", () => {
+  it("counts both the first and the last month", () => {
+    expect(formatDuration({ start: "2022-10", end: "2023-10" }, "en")).toBe(
+      "1 yr 1 mo"
+    )
+    expect(formatDuration({ start: "2020-04", end: "2020-10" }, "en")).toBe(
+      "7 mos"
+    )
+    expect(formatDuration({ start: "2021-04", end: "2022-03" }, "pt-br")).toBe(
+      "1 ano"
+    )
+    expect(formatDuration({ start: "2018-07", end: "2020-04" }, "pt-br")).toBe(
+      "1 ano e 10 meses"
+    )
+  })
+  it("runs an ongoing period until now", () => {
+    const now = new Date(Date.UTC(2026, 11, 27))
+    expect(formatDuration({ start: "2024-04" }, "en", now)).toBe("2 yrs 9 mos")
   })
 })

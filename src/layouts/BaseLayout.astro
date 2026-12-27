@@ -27,7 +27,8 @@ const fullTitle = `${title} | ${site}`
 const metaDescription = description ?? t("site.description")
 const htmlLang = languages[lang].htmlLang
 const canonical = new URL(routes[page][lang], Astro.site)
-const ogImage = new URL("/og-image.png", Astro.site)
+// Generated at build time by integrations/og-images.mjs.
+const ogImage = new URL(`/og/${page}-${lang}.png`, Astro.site)
 
 const personJsonLd = {
   "@context": "https://schema.org",
@@ -68,7 +69,7 @@ const personJsonLd = {
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:locale" content={languages[lang].ogLocale} />
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:creator" content={`@${profile.github}`} />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={metaDescription} />
@@ -99,6 +100,16 @@ const personJsonLd = {
       </>
     )}
 
+    <script is:inline>
+      /* Apply the saved theme before first paint (see ThemeToggle). */
+      try {
+        const theme = localStorage.getItem("theme")
+        if (theme === "light" || theme === "dark")
+          document.documentElement.dataset.theme = theme
+      } catch {
+        /* storage unavailable: follow the system theme */
+      }
+    </script>
     {
       /* Portuguese browsers land on the Portuguese version, unless the visitor
          picked a language before (see LanguageSwitcher). */

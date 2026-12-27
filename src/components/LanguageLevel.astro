@@ -33,7 +33,7 @@ const { name, level, value } = Astro.props
   }
   .level {
     font-size: 0.875em;
-    color: #4a5562;
+    color: var(--color-muted);
   }
   .meter {
     grid-column: 1 / -1;
@@ -44,7 +44,7 @@ const { name, level, value } = Astro.props
   .segment {
     height: 8px;
     border-radius: 999px;
-    background: #dde3ea;
+    background: var(--color-track);
   }
   .segment.filled {
     background: var(--color-primary);

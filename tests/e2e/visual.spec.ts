@@ -3,7 +3,8 @@ import { expect, test } from "@playwright/test"
 /**
  * Visual regression. The first snapshots (December 2026 migration) were
  * checked against the old Gatsby site: ≤0.06% differing pixels in pt-BR.
- * Update with `npm run test:e2e:update` after an intended visual change.
+ * Snapshots are kept per platform: darwin (`npm run test:e2e:update`) and
+ * linux, recorded in the CI image (`npm run test:visual:linux -- --update-snapshots`).
  */
 const viewports = {
   desktop: { width: 1440, height: 900 },

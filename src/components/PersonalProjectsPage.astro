@@ -136,7 +136,7 @@ const hostLabel = (url: string) => url.replace(/^https?:\/\/|\/$/g, "")
     position: relative;
     display: flex;
     flex-direction: column;
-    background: #fff;
+    background: var(--surface);
     border: 1px solid transparent;
     border-radius: 0.5rem;
     overflow: hidden;
@@ -153,8 +153,8 @@ const hostLabel = (url: string) => url.replace(/^https?:\/\/|\/$/g, "")
     transform: translateY(-4px);
     border-color: var(--color-primary);
     box-shadow:
-      0 12px 24px rgba(34, 47, 62, 0.16),
-      0 4px 8px rgba(34, 47, 62, 0.12);
+      0 12px 24px var(--shadow-color),
+      0 4px 8px var(--shadow-color);
   }
   .shot {
     overflow: hidden;
@@ -171,7 +171,7 @@ const hostLabel = (url: string) => url.replace(/^https?:\/\/|\/$/g, "")
   }
   .card-title a:hover,
   .card:hover .card-title a {
-    color: var(--color-primary);
+    color: var(--color-primary-text);
   }
   @media (prefers-reduced-motion: reduce) {
     .card,
@@ -215,7 +215,7 @@ const hostLabel = (url: string) => url.replace(/^https?:\/\/|\/$/g, "")
     gap: 1rem;
   }
   .links a {
-    color: var(--color-primary);
+    color: var(--color-primary-text);
   }
   .links a:hover {
     text-decoration: underline;

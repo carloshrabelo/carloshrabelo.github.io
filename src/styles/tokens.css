@@ -1,12 +1,27 @@
-/* Design tokens — palette: https://flatuicolors.com/palette/ca */
+/* Design tokens — palette: https://flatuicolors.com/palette/ca
+ *
+ * Colors use light-dark(<light>, <dark>): the theme follows the system
+ * preference unless the visitor picks one (html[data-theme], see ThemeToggle).
+ * Print always uses the light palette. */
 :root {
-  --bg: #f4f4f4;
+  color-scheme: light dark;
+
+  --bg: light-dark(#f4f4f4, #151e29);
+  --surface: light-dark(#fff, #1f2b39);
   --padding: 1rem;
-  --color-text: #000;
-  --color-link: #576674;
+  --color-text: light-dark(#000, #e6edf3);
+  --color-muted: light-dark(#4a5562, #a3b1c0);
+  --color-muted-strong: light-dark(#3d4855, #b8c4d1);
+  --color-link: light-dark(#576674, #9fb0c2);
+  /* Brand color: icons, badges, bars, borders */
   --color-primary: #0abde3;
-  --color-primary-dark: #0899b8;
-  --color-divider: rgba(0, 0, 0, 0.2);
+  --color-primary-dark: light-dark(#0899b8, #3fd0ef);
+  /* Brand color for text: darker on light backgrounds for contrast (WCAG AA) */
+  --color-primary-text: light-dark(#067a93, #3fd0ef);
+  --color-divider: light-dark(rgba(0, 0, 0, 0.2), rgba(255, 255, 255, 0.18));
+  --color-hairline: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08));
+  --color-track: light-dark(#dde3ea, #2c3a4a);
+  --shadow-color: light-dark(rgba(34, 47, 62, 0.16), rgba(0, 0, 0, 0.45));
 
   /* Self-hosted variable font (weights 200–1000), see BaseLayout */
   --font-body:
@@ -18,16 +33,22 @@
   --aside-color-hover: #fff;
   --aside-width: 300px;
 
-  --nav-bg: #576574;
+  --nav-bg: light-dark(#576574, #2a3846);
   --nav-color: #e8eef4;
   --nav-color-hover: #fff;
   --nav-width: 6rem;
 
   --topbar-height: 40px;
 }
-
-/*
- * Breakpoints (CSS custom properties cannot be used in media queries):
- *   small  450px  · medium 768px · large 1170px
- * "below large" = (max-width: 1170px) · "above large" = (min-width: 1170px)
- */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+@media print {
+  :root,
+  :root[data-theme="dark"] {
+    color-scheme: light;
+  }
+}

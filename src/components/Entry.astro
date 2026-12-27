@@ -3,7 +3,7 @@ import Badge from "./Badge.astro"
 import Period from "./Period.astro"
 import type { Lang } from "../i18n/ui"
 import { renderInlineMarkdown } from "../lib/inline-markdown"
-import { useTranslations } from "../i18n/utils"
+import { formatDuration, useTranslations } from "../i18n/utils"
 
 interface Props {
   lang: Lang
@@ -35,7 +35,12 @@ const t = useTranslations(lang)
 <article class="entry">
   <div class="head">
     <h3>{title}</h3>
-    {period && <Period lang={lang} {...period} abbreviated />}
+    {period && (
+      <span class="when">
+        <Period lang={lang} {...period} abbreviated />
+        <span class="duration">{formatDuration(period, lang)}</span>
+      </span>
+    )}
   </div>
   {company && (
     <p class="org">
@@ -71,7 +76,7 @@ const t = useTranslations(lang)
     padding: 0.6rem 0 0.9rem;
   }
   .entry + .entry {
-    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    border-top: 1px solid var(--color-hairline);
   }
   .head {
     display: flex;
@@ -89,23 +94,39 @@ const t = useTranslations(lang)
     float: none;
     height: auto;
     display: inline;
-    color: #4a5562;
+    color: var(--color-muted);
     font-size: 0.9em;
     white-space: nowrap;
   }
   .head :global(.period > span) {
     margin-left: 0;
   }
+  .when {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+  .duration {
+    font-size: 0.85em;
+    color: var(--color-muted);
+    white-space: nowrap;
+  }
+  .duration::before {
+    content: "(";
+  }
+  .duration::after {
+    content: ")";
+  }
   .org {
     margin: 0.1rem 0 0.35rem;
   }
   .location,
   .via {
-    color: #4a5562;
+    color: var(--color-muted);
   }
   .location::before {
     content: ", ";
-    color: #4a5562;
+    color: var(--color-muted);
   }
   .about {
     margin: 0.15rem 0 0.3rem;

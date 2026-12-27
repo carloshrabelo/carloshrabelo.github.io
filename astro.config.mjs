@@ -2,6 +2,7 @@
 import { defineConfig } from "astro/config"
 import sitemap from "@astrojs/sitemap"
 import cvPdf from "./integrations/cv-pdf.mjs"
+import ogImages from "./integrations/og-images.mjs"
 
 export default defineConfig({
   site: "https://carloshrabelo.dev",
@@ -23,7 +24,9 @@ export default defineConfig({
         { path: "/pt/", file: "carlos-henrique-rabelo-cv-pt.pdf" },
       ],
     }),
+    ogImages(),
     sitemap({
+      filter: (page) => !page.includes("/og-card/"),
       i18n: {
         defaultLocale: "en",
         locales: { en: "en", pt: "pt-BR" },

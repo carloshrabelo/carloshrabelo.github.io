@@ -69,6 +69,43 @@ test.describe("content and i18n", () => {
     }
   })
 
+  test("theme toggle switches and remembers the theme", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" })
+    await page.goto("/")
+    const bg = () =>
+      page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+    expect(await bg()).toBe("rgb(244, 244, 244)")
+    await page.getByRole("button", { name: "Toggle light/dark theme" }).click()
+    expect(await bg()).toBe("rgb(21, 30, 41)")
+    await page.reload()
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark")
+    expect(await bg()).toBe("rgb(21, 30, 41)")
+  })
+
+  test("each page has its own social preview image", async ({
+    page,
+    request,
+  }) => {
+    for (const [path, image] of [
+      ["/", "/og/home-en.png"],
+      ["/pt/projetos/", "/og/projects-pt-br.png"],
+    ]) {
+      await page.goto(path)
+      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+        "content",
+        `https://carloshrabelo.dev${image}`
+      )
+      const response = await request.get(image)
+      expect(response.ok()).toBe(true)
+      expect(response.headers()["content-type"]).toContain("png")
+    }
+  })
+
+  test("jobs show their duration", async ({ page }) => {
+    await page.goto("/")
+    await expect(page.getByText("1 yr 1 mo", { exact: true })).toBeVisible()
+  })
+
   test("SEO tags point to both languages", async ({ page }) => {
     await page.goto("/")
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
@@ -129,6 +166,9 @@ test.describe("content and i18n", () => {
       const response = await request.get(pdf)
       expect(response.ok()).toBe(true)
       expect(response.headers()["content-type"]).toContain("pdf")
+      // Chromium stores the page <title> as the PDF title: check the language.
+      const english = (await response.body()).includes("(Curriculum |")
+      expect(english).toBe(pdf.endsWith("-en.pdf"))
     }
   })
 
@@ -175,9 +215,9 @@ test.describe("accessibility", () => {
       test(`${path} at ${width}px has no axe violations`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 })
         await page.goto(path)
-        // color-contrast is disabled on purpose: the palette (#0abde3 accents and
-        // badges, #c8d6e5 on #576574 in the nav) is kept identical to the
-        // original design. See TODO.md before re-enabling it.
+        // color-contrast is disabled on purpose: the brand color #0abde3 stays
+        // on badges (white text) and icons. Text uses --color-primary-text,
+        // which passes WCAG AA in both themes.
         const results = await new AxeBuilder({ page })
           .disableRules(["color-contrast"])
           .analyze()

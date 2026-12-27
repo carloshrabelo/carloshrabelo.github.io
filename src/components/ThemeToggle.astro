@@ -1,0 +1,77 @@
+---
+import Icon from "./Icon.astro"
+import type { Lang } from "../i18n/ui"
+import { useTranslations } from "../i18n/utils"
+
+interface Props {
+  lang: Lang
+}
+const t = useTranslations(Astro.props.lang)
+---
+
+<!-- The saved theme is applied before first paint by a script in BaseLayout. -->
+<button class="theme-toggle" type="button" aria-label={t("theme.toggle")}>
+  <Icon name="moon" class="icon-moon" />
+  <Icon name="sun" class="icon-sun" />
+</button>
+
+<script>
+  const root = document.documentElement
+  const systemDark = window.matchMedia("(prefers-color-scheme: dark)")
+  document.querySelectorAll(".theme-toggle").forEach((button) =>
+    button.addEventListener("click", () => {
+      const current =
+        root.dataset.theme ?? (systemDark.matches ? "dark" : "light")
+      const next = current === "dark" ? "light" : "dark"
+      root.dataset.theme = next
+      try {
+        localStorage.setItem("theme", next)
+      } catch {
+        /* storage unavailable: the choice lasts for this page only */
+      }
+    })
+  )
+</script>
+
+<style>
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #fff;
+    font-size: 1.15rem;
+    cursor: pointer;
+  }
+  .theme-toggle:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+  /* Show the icon of the theme the button switches to. */
+  .theme-toggle :global(.icon-sun) {
+    display: none;
+  }
+  :global(:root[data-theme="dark"]) .theme-toggle :global(.icon-sun) {
+    display: block;
+  }
+  :global(:root[data-theme="dark"]) .theme-toggle :global(.icon-moon) {
+    display: none;
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme="light"])) .theme-toggle :global(.icon-sun) {
+      display: block;
+    }
+    :global(:root:not([data-theme="light"])) .theme-toggle :global(.icon-moon) {
+      display: none;
+    }
+  }
+  @media print {
+    .theme-toggle {
+      display: none;
+    }
+  }
+</style>

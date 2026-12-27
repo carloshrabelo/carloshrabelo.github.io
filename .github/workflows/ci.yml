@@ -26,13 +26,36 @@ jobs:
       # Chromium prints the CV to PDF during the build.
       - run: npx playwright install --with-deps chromium
       - run: npm run build
-      # Visual snapshots are recorded on macOS (fonts differ on Linux), so CI
-      # runs the functional, i18n and accessibility tests only.
+      # Visual tests run in the "visual" job, inside the Playwright image.
       - run: npx playwright test --grep-invert @visual
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
           name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
+  # Visual regression in the official Playwright image, the same one used by
+  # `npm run test:visual:linux` to record tests/e2e/__screenshots__/linux.
+  visual:
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+      options: --ipc=host
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright test --grep @visual
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-report
           path: |
             playwright-report/
             test-results/

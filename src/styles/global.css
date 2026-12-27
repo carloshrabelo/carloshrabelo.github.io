@@ -12,6 +12,7 @@ body {
   font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.5;
+  color: var(--color-text);
   background-color: var(--bg);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -28,7 +29,7 @@ a {
 }
 a:active,
 a:hover {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 a:visited {
   color: var(--color-link);
@@ -54,7 +55,7 @@ ul li {
 }
 
 strong {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-weight: 650;
 }
 
@@ -116,5 +117,12 @@ strong {
   }
   .skip-link {
     display: none;
+  }
+}
+
+/* Cross-fade between pages (same-origin navigations), no JavaScript needed. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
   }
 }

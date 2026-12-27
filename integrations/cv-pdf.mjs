@@ -2,10 +2,10 @@
 // using the site's own print styles.
 //  - `astro build`: writes the PDFs into the output folder.
 //  - `astro dev`:   serves the PDF paths on the fly from the live dev pages.
-import { createServer } from "node:http"
-import { readFile, writeFile } from "node:fs/promises"
-import { extname, join, normalize } from "node:path"
+import { writeFile } from "node:fs/promises"
+import { join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { serveStatic } from "./static-server.mjs"
 
 /** @param {{ pages: { path: string, file: string }[] }} options */
 export default function cvPdf({ pages }) {
@@ -63,6 +63,9 @@ async function printPdfs(origin, pages) {
         locale: "en-US",
         reducedMotion: "reduce",
       })
+      // Count as an explicit English choice, so the browser-language redirect
+      // on "/" (see BaseLayout) can never send the printer to /pt/.
+      await page.addInitScript(() => localStorage.setItem("lang", "en"))
       await page.goto(origin + path, { waitUntil: "networkidle" })
       pdfs.push(await page.pdf({ format: "A4", printBackground: true }))
       await page.close()
@@ -71,35 +74,4 @@ async function printPdfs(origin, pages) {
   } finally {
     await browser.close()
   }
-}
-
-const types = {
-  ".html": "text/html; charset=utf-8",
-  ".css": "text/css",
-  ".js": "text/javascript",
-  ".png": "image/png",
-  ".webp": "image/webp",
-  ".avif": "image/avif",
-  ".svg": "image/svg+xml",
-}
-
-/** Minimal static file server for the build output (no extra dependency). */
-async function serveStatic(root) {
-  const server = createServer(async (req, res) => {
-    const url = new URL(req.url ?? "/", "http://localhost")
-    let file = normalize(join(root, decodeURIComponent(url.pathname)))
-    if (!file.startsWith(root)) return res.writeHead(403).end()
-    if (file.endsWith("/")) file += "index.html"
-    try {
-      const body = await readFile(file)
-      res.writeHead(200, {
-        "content-type": types[extname(file)] ?? "application/octet-stream",
-      })
-      res.end(body)
-    } catch {
-      res.writeHead(404).end()
-    }
-  })
-  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve))
-  return server
 }
