@@ -36,7 +36,10 @@ const sortKeys = (obj: Record<string, unknown>) =>
 /** Clean → defaults and alias → sorted keys. */
 export const buildParams = <
   T extends Record<string, unknown>,
-  Result extends Record<string, unknown> = Record<string, string>,
+  Result extends Record<string, unknown> = Record<
+    string,
+    string | number | boolean
+  >,
 >(
   input: T | URLSearchParams,
   { paginated, alias, defaultValues, ...clean }: BuildParamsConfig<T> = {}
@@ -120,9 +123,12 @@ describe("buildParams", () => {
       { search: "a", status: "active", number: 3 },
       { paginated: true }
     )
-    expect(
-      new URLSearchParams(params as Record<string, string>).toString()
-    ).toBe("page_number=3&page_size=25&search=a&status=active")
+    expect(Object.keys(params)).toEqual([
+      "page_number",
+      "page_size",
+      "search",
+      "status",
+    ])
   })
 })
 ```

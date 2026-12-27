@@ -27,7 +27,9 @@ export const usersEndpoints = {
 ```ts
 import type { GetUserListParams, GetUserParams } from "./types"
 
-const withParams = <P>(params?: P) => (params ? [params] : [])
+// Params only when present: no params and {} give the same key.
+const withParams = <P extends object>(params?: P) =>
+  params && Object.keys(params).length ? [params] : []
 
 export const usersKeys = {
   all: ["users"] as const,
@@ -111,6 +113,7 @@ export interface operations {
 ```ts
 // The resource's public surface: hooks, keys (for invalidation) and types.
 export { usersKeys } from "./keys"
+export { DEFAULT_PAGE } from "./useGetUserList"
 export type * from "./types"
 export { useCacheUsers } from "./useCacheUsers"
 export { useCreateUser } from "./useCreateUser"

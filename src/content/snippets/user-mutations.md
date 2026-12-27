@@ -56,6 +56,7 @@ export const useCreateUser = ({ onSuccess, ...options }: Options = {}) => {
 
 ```ts
 import {
+  type QueryKey,
   type UseMutationOptions,
   useMutation,
   useQueryClient,
@@ -68,9 +69,12 @@ import type { UpdateUserRequest, User } from "./types"
 import { useCacheUsers } from "./useCacheUsers"
 
 type Options = Omit<
-  UseMutationOptions<User, Error, UpdateUserRequest, User | undefined>,
+  UseMutationOptions<User, Error, UpdateUserRequest, Snapshot>,
   "mutationFn"
 >
+
+// Every variant of the detail (with and without params), to roll back all of them.
+type Snapshot = [QueryKey, User | undefined][]
 
 export const useUpdateUser = (
   id: string,
@@ -89,13 +93,15 @@ export const useUpdateUser = (
     onMutate: async (changes, context) => {
       // A request in flight would overwrite the optimistic value.
       await queryClient.cancelQueries({ queryKey: usersKeys.detail(id) })
-      const previous = queryClient.getQueryData<User>(usersKeys.detail(id))
+      const previous = queryClient.getQueriesData<User>({
+        queryKey: usersKeys.detail(id),
+      })
       updateUser({ id, ...changes })
       await onMutate?.(changes, context)
       return previous
     },
     onError: (error, changes, previous, context) => {
-      queryClient.setQueryData(usersKeys.detail(id), previous)
+      previous?.forEach(([key, user]) => queryClient.setQueryData(key, user))
       onError?.(error, changes, previous, context)
     },
     onSettled: (user, error, changes, previous, context) => {

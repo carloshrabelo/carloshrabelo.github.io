@@ -10,13 +10,13 @@ about:
 tags: [TanStack Query, React Router, React]
 ---
 
-**`users/useUsersTable.ts`**
+**`screens/useUsersTable.ts`**
 
 ```ts
 import { useSearchParams } from "react-router"
 
-import type { GetUserListParams } from "./types"
-import { DEFAULT_PAGE, useGetUserList } from "./useGetUserList"
+// A screen hook: it imports the resource's public surface, not its files.
+import { DEFAULT_PAGE, type GetUserListParams, useGetUserList } from "../users"
 
 type Filters = {
   search?: string

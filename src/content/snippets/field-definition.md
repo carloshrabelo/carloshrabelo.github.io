@@ -112,7 +112,7 @@ export function createFieldResolver<T>(
   { t = (key) => key, exclude = DEFAULT_EXCLUDE }: FieldResolverOptions = {}
 ) {
   return (item: T): ResolvedField[] =>
-    fields.flatMap((field) => {
+    fields.flatMap((field, index) => {
       const raw = getValue(item, field.value)
       if (field.visible && !field.visible(raw as never, item)) return []
 
@@ -131,7 +131,8 @@ export function createFieldResolver<T>(
         : field.transform
           ? field.transform(raw as never, context)
           : String(raw)
-      return [{ key: field.value, label, value }]
+      // The index keeps keys unique when two fields read the same path.
+      return [{ key: `${field.value}#${index}`, label, value }]
     })
 }
 ```
@@ -172,8 +173,8 @@ const t = (key: string) => `«${key}»`
 describe("createFieldResolver", () => {
   it("resolves paths, translates labels and transforms values", () => {
     expect(createFieldResolver(fields, { t })(ana)).toEqual([
-      { key: "profile.name", label: "«fields.name»", value: "Ana" },
-      { key: "status", label: "«fields.status»", value: "«status.active»" },
+      { key: "profile.name#0", label: "«fields.name»", value: "Ana" },
+      { key: "status#2", label: "«fields.status»", value: "«status.active»" },
     ])
   })
 
@@ -182,7 +183,7 @@ describe("createFieldResolver", () => {
       { label: "Phone", value: "profile.phone", defaultValue: "—" },
     ])
     expect(resolve({ ...ana, profile: { name: "Ana", phone: null } })).toEqual([
-      { key: "profile.phone", label: "Phone", value: "—" },
+      { key: "profile.phone#0", label: "Phone", value: "—" },
     ])
   })
 
@@ -255,6 +256,7 @@ export function useFieldResolver<T>({
 
 ```tsx
 import type { FieldDefinition } from "./fields"
+import { StatusBadge } from "./StatusBadge"
 import { useFieldResolver } from "./useFieldResolver"
 
 type User = {

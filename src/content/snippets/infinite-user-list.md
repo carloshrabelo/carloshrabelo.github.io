@@ -51,7 +51,7 @@ export const useInfiniteUserList = (
   params: Omit<GetUserListParams, "cursor" | "page_number"> = {},
   options: Options = {}
 ) => {
-  const query = buildParams(params)
+  const query = buildParams<GetUserListParams, GetUserListParams>(params)
   return useInfiniteQuery({
     ...options,
     queryKey: usersKeys.infinite(query),

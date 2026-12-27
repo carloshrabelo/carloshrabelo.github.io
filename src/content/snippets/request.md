@@ -5,8 +5,8 @@ title:
   pt: "request"
   en: "request"
 about:
-  pt: "O fetch com o tipo da resposta e erro de verdade: o fetch não rejeita num 404 ou 500, então sem isso o TanStack Query trataria o corpo de erro como dado, e um rollback otimista nunca rodaria. Lança um HttpError com o status e o corpo, devolve undefined numa resposta sem corpo (204) e põe o Content-Type JSON quando há body. Os hooks dos snippets de TanStack usam este."
-  en: "fetch with the response type and real errors: fetch doesn't reject on a 404 or 500, so without this TanStack Query would treat an error body as data, and an optimistic rollback would never run. It throws an HttpError with the status and the body, returns undefined for a response with no body (204) and sets the JSON Content-Type when there's a body. The TanStack snippets' hooks use this one."
+  pt: "O fetch com o tipo da resposta e erro de verdade: o fetch não rejeita num 404 ou 500, então sem isso o TanStack Query trataria o corpo de erro como dado, e um rollback otimista nunca rodaria. Lança um HttpError com o status e o corpo, devolve undefined numa resposta sem corpo (204) e põe o Content-Type JSON quando o body é uma string (FormData define o próprio). Os hooks dos snippets de TanStack usam este."
+  en: "fetch with the response type and real errors: fetch doesn't reject on a 404 or 500, so without this TanStack Query would treat an error body as data, and an optimistic rollback would never run. It throws an HttpError with the status and the body, returns undefined for a response with no body (204) and sets the JSON Content-Type when the body is a string (FormData sets its own). The TanStack snippets' hooks use this one."
 tags: [TypeScript, Vitest]
 ---
 
@@ -37,7 +37,8 @@ export async function request<T>(
   init: RequestInit = {}
 ): Promise<T> {
   const headers = new Headers(init.headers)
-  if (init.body && !headers.has("Content-Type"))
+  // Only for JSON strings: FormData and Blob set their own type (and boundary).
+  if (typeof init.body === "string" && !headers.has("Content-Type"))
     headers.set("Content-Type", "application/json")
 
   const response = await fetch(url, { ...init, headers })
@@ -97,6 +98,20 @@ describe("request", () => {
       body: JSON.stringify({ name: "Ana" }),
     })
     expect(contentType).toBe("application/json")
+  })
+
+  it("leaves FormData to set its own Content-Type", async () => {
+    let contentType: string | null = null
+    server.use(
+      http.post("/api/upload", ({ request: req }) => {
+        contentType = req.headers.get("Content-Type")
+        return new HttpResponse(null, { status: 204 })
+      })
+    )
+    const body = new FormData()
+    body.append("file", new Blob(["hi"]), "hi.txt")
+    await request("/api/upload", { method: "POST", body })
+    expect(contentType).toMatch(/^multipart\/form-data; boundary=/)
   })
 })
 ```
