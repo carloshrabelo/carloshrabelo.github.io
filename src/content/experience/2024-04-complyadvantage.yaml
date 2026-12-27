@@ -3,13 +3,16 @@ role:
   pt: "Engenheiro de Software"
   en: "Software Engineer"
 start: "2024-04"
+location:
+  pt: "Lisboa (Híbrido)"
+  en: "Lisbon (Hybrid)"
 description:
   pt:
-    - "Desenvolvimento do front-end da ComplyAdvantage Mesh, plataforma de compliance e prevenção a crimes financeiros (AML)."
+    - "Desenvolvimento do front-end do Mesh com React e TypeScript, num monorepo Nx."
     - "Evolução do design system, com tokens de tema e componentes alinhados ao Figma."
     - "Criação de ferramentas internas de produtividade, como a comparação local de snapshots visuais do Chromatic."
   en:
-    - "Front-end development of ComplyAdvantage Mesh, a compliance and financial crime (AML) risk platform."
+    - "Front-end development of Mesh with React and TypeScript in an Nx monorepo."
     - "Evolution of the design system, with theme tokens and components aligned with Figma."
     - "Built internal developer tools, such as local comparison of Chromatic visual snapshots."
 technologies:
@@ -21,15 +24,7 @@ technologies:
   - "Emotion"
   - "TanStack Query"
   - "Zustand"
-  - "React Hook Form"
-  - "Zod"
-  - "i18next"
   - "Storybook"
   - "Chromatic"
   - "Vitest"
-  - "Testing Library"
   - "Cypress"
-  - "MSW"
-  - "Sentry"
-  - "GitLab CI"
-  - "Agile"

@@ -30,7 +30,7 @@ As experiências são ordenadas pela data de início (mais recente primeiro).
 ## Projetos pessoais
 
 `src/content/personal-projects/*.yaml` — aparecem na página "Projetos"
-(`/projetos/`). Campos: `title`, `about`, `url` (site), `repository`,
+(`/projects/` e `/pt/projetos/`). Campos: `title`, `about`, `url` (site), `repository`,
 `technologies`, `image` (caminho relativo ao YAML, ex.
 `"../../assets/projects/nome.png"`) e `imageAlt`.
 

@@ -6,10 +6,9 @@ import DownloadCvFab from "./DownloadCvFab.astro"
 import Section from "./Section.astro"
 import Entry from "./Entry.astro"
 import Period from "./Period.astro"
-import Badge from "./Badge.astro"
 import LanguageLevel from "./LanguageLevel.astro"
 import { spokenLanguages } from "../data/profile"
-import { knowledges } from "../data/skills"
+import { skillGroups } from "../data/skills"
 import type { Lang } from "../i18n/ui"
 import { localize, useTranslations } from "../i18n/utils"
 
@@ -20,60 +19,54 @@ interface Props {
 const { lang } = Astro.props
 const t = useTranslations(lang)
 
+/** Jobs that started before this month are listed in a compact block. */
+const DETAILED_SINCE = "2018-01"
+
 const experience = (await getCollection("experience")).toSorted((a, b) =>
   b.data.start.localeCompare(a.data.start)
 )
-const education = (await getCollection("education")).toSorted(
+const recent = experience.filter(({ data }) => data.start >= DETAILED_SINCE)
+const earlier = experience.filter(({ data }) => data.start < DETAILED_SINCE)
+const projects = (await getCollection("projects")).toSorted(
   (a, b) => a.data.order - b.data.order
 )
-const projects = (await getCollection("projects")).toSorted(
+const education = (await getCollection("education")).toSorted(
   (a, b) => a.data.order - b.data.order
 )
 ---
 
 <BaseLayout lang={lang} title={t("curriculum")}>
-  <ResumeHeader />
+  <ResumeHeader lang={lang} />
   <div class="columns">
     <div class="column-main">
       <Section title={t("professional experience")}>
-        {experience.map(({ data }) => (
+        {recent.map(({ data }) => (
           <Entry
             lang={lang}
             title={localize(data.role, lang)}
             company={data.company}
+            client={data.client}
+            location={data.location && localize(data.location, lang)}
             period={{ start: data.start, end: data.end }}
             description={localize(data.description, lang)}
             technologies={data.technologies}
           />
         ))}
+        <h3 class="earlier-title">{t("earlier experience")}</h3>
+        <ul class="earlier">
+          {earlier.map(({ data }) => (
+            <li>
+              <span>
+                <span class="earlier-role">{localize(data.role, lang)}</span>,{" "}
+                {data.client ?? data.company}
+              </span>
+              <Period lang={lang} start={data.start} end={data.end} short />
+            </li>
+          ))}
+        </ul>
       </Section>
     </div>
     <div class="column-side">
-      <Section title={t("formation")}>
-        {education.map(({ data }) => (
-          <div>
-            {data.start && (
-              <Period lang={lang} start={data.start} end={data.end} short />
-            )}
-            <h3>{localize(data.institution, lang)}</h3>
-            {data.courses.length > 0 && (
-              <ul>
-                {data.courses.map((course) => (
-                  <li>
-                    {localize(course.name, lang)}{" "}
-                    <Period lang={lang} start={course.date} end={null} short />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        ))}
-      </Section>
-      <Section title={t("languages")}>
-        {spokenLanguages.map(({ name, level, value }) => (
-          <LanguageLevel name={t(name)} level={t(level)} value={value} />
-        ))}
-      </Section>
       <Section title={t("projects")}>
         {projects.map(({ data }) => (
           <Entry
@@ -85,11 +78,36 @@ const projects = (await getCollection("projects")).toSorted(
         ))}
       </Section>
       <Section title={t("knowledges")}>
-        <div class="flex">
-          {knowledges.map((item) => (
-            <Badge>{localize(item, lang)}</Badge>
-          ))}
-        </div>
+        {skillGroups.map((group) => (
+          <div class="skill-group">
+            <h3>{localize(group.title, lang)}</h3>
+            <p>{group.items.map((item) => localize(item, lang)).join(", ")}</p>
+          </div>
+        ))}
+      </Section>
+      <Section title={t("languages")}>
+        {spokenLanguages.map(({ name, level, value }) => (
+          <LanguageLevel name={t(name)} level={t(level)} value={value} />
+        ))}
+      </Section>
+      <Section title={t("formation")}>
+        {education.map(({ data }) => (
+          <div class="school">
+            <div class="school-head">
+              <h3>{localize(data.institution, lang)}</h3>
+              {data.start && (
+                <Period lang={lang} start={data.start} end={data.end} short />
+              )}
+            </div>
+            {data.courses.length > 0 && (
+              <p class="courses">
+                {data.courses
+                  .map((course) => localize(course.name, lang))
+                  .join(", ")}
+              </p>
+            )}
+          </div>
+        ))}
       </Section>
     </div>
   </div>
@@ -97,8 +115,7 @@ const projects = (await getCollection("projects")).toSorted(
 </BaseLayout>
 
 <style>
-  .columns,
-  .flex {
+  .columns {
     display: flex;
     flex-wrap: wrap;
   }
@@ -108,18 +125,78 @@ const projects = (await getCollection("projects")).toSorted(
   }
   @media (min-width: 768px) {
     .column-main {
-      width: 55%;
+      width: 62%;
     }
     .column-side {
-      width: 45%;
+      width: 38%;
     }
   }
   @media print {
     .column-main {
-      width: 55%;
+      width: 56%;
     }
     .column-side {
-      width: 45%;
+      width: 44%;
     }
+  }
+
+  .earlier-title {
+    margin: 0.9rem 0 0.35rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    font-size: 1.15em;
+    font-weight: 750;
+  }
+  .earlier {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .earlier li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.15rem 0;
+  }
+  .earlier-role {
+    font-weight: 650;
+  }
+  .earlier :global(.period),
+  .school-head :global(.period) {
+    float: none;
+    height: auto;
+    color: #4a5562;
+    white-space: nowrap;
+  }
+
+  .skill-group h3,
+  .school h3 {
+    margin: 0.6rem 0 0.15rem;
+    font-size: 1em;
+    font-weight: 750;
+  }
+  .skill-group p,
+  .courses {
+    margin: 0;
+  }
+  .courses {
+    color: #4a5562;
+    font-size: 0.95em;
+  }
+  @media print {
+    .earlier-title {
+      margin-top: 0.4rem;
+      padding-top: 0.4rem;
+    }
+    .skill-group h3,
+    .school h3 {
+      margin-top: 0.4rem;
+    }
+  }
+  .school-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
   }
 </style>

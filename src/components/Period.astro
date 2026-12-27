@@ -10,15 +10,31 @@ interface Props {
   end?: string | null
   /** Show only the year. */
   short?: boolean
+  /** Abbreviated month names ("Apr 2024"). */
+  abbreviated?: boolean
+  /** Show the calendar icon. */
+  icon?: boolean
 }
 
-const { lang, start, end, short = false } = Astro.props
-const text = formatPeriod({ start, end }, lang, short)
+const {
+  lang,
+  start,
+  end,
+  short = false,
+  abbreviated = false,
+  icon = true,
+} = Astro.props
+const text = formatPeriod(
+  { start, end },
+  lang,
+  short,
+  abbreviated ? "short" : "long"
+)
 ---
 
 <span class="period">
   <span>{text} </span>
-  <Icon name="calendar" class="period-icon" />
+  {icon && <Icon name="calendar" class="period-icon" />}
 </span>
 
 <style>

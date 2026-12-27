@@ -1,24 +1,22 @@
 company: "Alter Solutions Portugal"
+client: "Farfetch"
 role:
   pt: "Engenheiro Front-End"
-  en: "Front-end engineer"
+  en: "Front-End Engineer"
 start: "2021-04"
 end: "2022-10"
 description:
   pt:
     - "Manutenção e evolução do Backoffice para gestão de dados e dispositivos dos Quiosques interativos."
   en:
-    - "Backoffice maintenance and evolution for data management and interactive kiosks devices."
+    - "Maintenance and evolution of the back office that manages data and devices for interactive kiosks."
 technologies:
   - "CSS Modules"
   - "JavaScript"
   - "TypeScript"
   - "React"
-  - "NextJs"
+  - "Next.js"
   - "Jest"
-  - "NodeJS"
-  - "NestJs"
+  - "Node.js"
+  - "NestJS"
   - "GraphQL"
-  - "Git"
-  - "Jira"
-  - "Agile"

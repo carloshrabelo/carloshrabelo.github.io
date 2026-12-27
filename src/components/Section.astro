@@ -24,11 +24,6 @@ const id = `section-${title
 </section>
 
 <style>
-  @media print {
-    .hide-in-print {
-      display: none;
-    }
-  }
   .section {
     padding: 0.5rem 0;
   }
@@ -36,10 +31,21 @@ const id = `section-${title
     border-top: 1px dashed var(--color-divider);
   }
   .title {
-    font-size: 1.85em;
+    font-size: 1.45em;
     font-weight: 900;
     letter-spacing: 0.01em;
     line-height: 1.1;
     text-transform: uppercase;
+  }
+  @media print {
+    .hide-in-print {
+      display: none;
+    }
+    .section {
+      padding: 0.25rem 0;
+    }
+    .title {
+      margin: 0.4rem 0 0.2rem;
+    }
   }
 </style>

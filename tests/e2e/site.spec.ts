@@ -2,14 +2,15 @@ import { expect, test } from "@playwright/test"
 import { AxeBuilder } from "@axe-core/playwright"
 
 test.describe("content and i18n", () => {
-  test.use({ locale: "pt-BR" })
+  // An English browser stays on "/" (Portuguese browsers are sent to /pt/).
+  test.use({ locale: "en-US" })
 
   test("pt-BR page is rendered in Portuguese without JavaScript", async ({
     browser,
   }) => {
     const context = await browser.newContext({ javaScriptEnabled: false })
     const page = await context.newPage()
-    await page.goto("http://localhost:4322/")
+    await page.goto("http://localhost:4322/pt/")
     await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR")
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       "Carlos Henrique Rabelo de Oliveira"
@@ -18,13 +19,13 @@ test.describe("content and i18n", () => {
       page.getByRole("heading", { name: "Experiência Profissional" })
     ).toBeVisible()
     await expect(
-      page.getByText("Abril 2024 - Atual", { exact: false })
+      page.getByText("abr. 2024 – atual", { exact: false })
     ).toBeVisible()
     await context.close()
   })
 
-  test("English page has translated content", async ({ page }) => {
-    await page.goto("/en/")
+  test("English is the default, at the root", async ({ page }) => {
+    await page.goto("/")
     await expect(page.locator("html")).toHaveAttribute("lang", "en")
     await expect(
       page.getByRole("heading", { name: "Professional experience" })
@@ -35,14 +36,37 @@ test.describe("content and i18n", () => {
     await expect(
       page.getByText("Manutenção e evolução de sistemas legados.")
     ).toHaveCount(0)
+    // CV structure: headline, client shown for consultancy jobs, compact older jobs.
+    await expect(page.getByText("Front-End Engineer").first()).toBeVisible()
+    await expect(page.getByText("Lisbon, Portugal")).toBeVisible()
+    await expect(page.getByText("Apr 2024 – present")).toBeVisible()
+    await expect(
+      page.getByRole("heading", { name: "Mesh - ComplyAdvantage" })
+    ).toBeVisible()
+    await expect(page.getByText("Farfetch", { exact: true })).toBeVisible()
+    await expect(
+      page.getByRole("heading", { name: "Earlier experience" })
+    ).toBeVisible()
+    await expect(page.getByRole("heading", { name: "Skills" })).toBeVisible()
   })
 
   test("language switcher links both versions", async ({ page }) => {
-    await page.goto("/en/")
+    await page.goto("/")
     await page.getByRole("link", { name: /Português/ }).click()
-    await expect(page).toHaveURL("/")
+    await expect(page).toHaveURL("/pt/")
     await page.getByRole("link", { name: /English/ }).click()
-    await expect(page).toHaveURL("/en/")
+    await expect(page).toHaveURL("/")
+  })
+
+  test("old URLs redirect to the new ones", async ({ page }) => {
+    for (const [from, to] of [
+      ["/en/", "/"],
+      ["/en/projects/", "/projects/"],
+      ["/projetos/", "/pt/projetos/"],
+    ]) {
+      await page.goto(from)
+      await expect(page).toHaveURL(to)
+    }
   })
 
   test("SEO tags point to both languages", async ({ page }) => {
@@ -51,9 +75,9 @@ test.describe("content and i18n", () => {
       "href",
       "https://carloshrabelo.dev/"
     )
-    await expect(page.locator('link[hreflang="en"]')).toHaveAttribute(
+    await expect(page.locator('link[hreflang="pt-BR"]')).toHaveAttribute(
       "href",
-      "https://carloshrabelo.dev/en/"
+      "https://carloshrabelo.dev/pt/"
     )
     await expect(
       page.locator('script[type="application/ld+json"]')
@@ -65,15 +89,15 @@ test.describe("content and i18n", () => {
   }) => {
     await page.goto("/")
     await expect(
-      page.getByRole("heading", { name: "Projetos pessoais" })
+      page.getByRole("heading", { name: "Personal projects" })
     ).toHaveCount(0)
     await page
       .getByRole("navigation")
-      .getByRole("link", { name: "Projetos" })
+      .getByRole("link", { name: "Projects" })
       .click()
-    await expect(page).toHaveURL("/projetos/")
+    await expect(page).toHaveURL("/projects/")
     await expect(
-      page.getByRole("heading", { level: 1, name: "Projetos pessoais" })
+      page.getByRole("heading", { level: 1, name: "Personal projects" })
     ).toBeVisible()
     await expect(
       page.getByRole("link", { name: "lisbondance.com" })
@@ -82,11 +106,11 @@ test.describe("content and i18n", () => {
       page.getByRole("link", { name: "carloshrabelo.dev/puniui" })
     ).toHaveAttribute("href", "https://carloshrabelo.dev/puniui/")
     // The language switcher keeps the visitor on the same page.
-    await page.getByRole("link", { name: /English/ }).click()
-    await expect(page).toHaveURL("/en/projects/")
+    await page.getByRole("link", { name: /Português/ }).click()
+    await expect(page).toHaveURL("/pt/projetos/")
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       "href",
-      "https://carloshrabelo.dev/en/projects/"
+      "https://carloshrabelo.dev/pt/projetos/"
     )
   })
 
@@ -95,8 +119,8 @@ test.describe("content and i18n", () => {
     request,
   }) => {
     for (const [path, name, pdf] of [
-      ["/", "Baixar CV (PDF)", "/carlos-henrique-rabelo-cv-pt.pdf"],
-      ["/en/", "Download CV (PDF)", "/carlos-henrique-rabelo-cv-en.pdf"],
+      ["/", "Download CV (PDF)", "/carlos-henrique-rabelo-cv-en.pdf"],
+      ["/pt/", "Baixar CV (PDF)", "/carlos-henrique-rabelo-cv-pt.pdf"],
     ]) {
       await page.goto(path)
       const fab = page.getByRole("link", { name })
@@ -109,7 +133,7 @@ test.describe("content and i18n", () => {
   })
 
   test("no phone number is published", async ({ page }) => {
-    for (const path of ["/", "/en/"]) {
+    for (const path of ["/", "/pt/"]) {
       await page.goto(path)
       await expect(
         page.locator('a[href*="whatsapp"], a[href^="tel:"], a[href^="skype:"]')
@@ -120,25 +144,23 @@ test.describe("content and i18n", () => {
   test("404 page", async ({ page }) => {
     const response = await page.goto("/does-not-exist")
     expect(response?.status()).toBe(404)
-    await expect(
-      page.getByRole("link", { name: "Voltar para o currículo" })
-    ).toHaveAttribute("href", "/")
+    await expect(page.locator(".not-found a")).toHaveAttribute("href", "/")
   })
 })
 
 test.describe("browser language detection", () => {
-  test.use({ locale: "en-US" })
+  test.use({ locale: "pt-BR" })
 
-  test("English browsers land on /en/", async ({ page }) => {
+  test("Portuguese browsers land on /pt/", async ({ page }) => {
     await page.goto("/")
-    await expect(page).toHaveURL("/en/")
+    await expect(page).toHaveURL("/pt/")
   })
 
   test("an explicit choice wins over the browser language", async ({
     page,
   }) => {
-    await page.goto("/en/")
-    await page.getByRole("link", { name: /Português/ }).click()
+    await page.goto("/pt/")
+    await page.getByRole("link", { name: /English/ }).click()
     await expect(page).toHaveURL("/")
     await page.reload()
     await expect(page).toHaveURL("/")
@@ -146,9 +168,9 @@ test.describe("browser language detection", () => {
 })
 
 test.describe("accessibility", () => {
-  test.use({ locale: "pt-BR" })
+  test.use({ locale: "en-US" })
 
-  for (const path of ["/", "/en/", "/projetos/", "/en/projects/"]) {
+  for (const path of ["/", "/pt/", "/projects/", "/pt/projetos/"]) {
     for (const width of [1440, 375]) {
       test(`${path} at ${width}px has no axe violations`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 })

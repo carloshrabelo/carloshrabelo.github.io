@@ -11,13 +11,13 @@ const viewports = {
   mobile: { width: 375, height: 812 },
 }
 const pages = {
-  pt: "/",
-  en: "/en/",
-  "projects-pt": "/projetos/",
-  "projects-en": "/en/projects/",
+  pt: "/pt/",
+  en: "/",
+  "projects-pt": "/pt/projetos/",
+  "projects-en": "/projects/",
 }
 
-test.use({ locale: "pt-BR" })
+test.use({ locale: "en-US" })
 
 for (const [lang, path] of Object.entries(pages)) {
   for (const [name, viewport] of Object.entries(viewports)) {

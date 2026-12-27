@@ -2,14 +2,14 @@ order: 3
 title:
   pt: "Ada - PagSeguro"
 about:
-  pt: "A plataforma de atendimento Ada disponibiliza informações sensíveis de clientes aos atendentes, vindas de diversos setores da empresa PagSeguro."
-  en: "The ADA service platform provides accessible customer information for the Support Team and Customer Experience from different sectors of the PagSeguro fintech."
+  pt: "Plataforma de atendimento que reúne para os atendentes as informações dos clientes vindas de diversas áreas do PagSeguro."
+  en: "Customer service platform that gives support agents customer information gathered from different areas of PagSeguro."
 description:
   pt:
-    - "Redesign da plataforma melhorando a experiencia do usuário e a consistência da aplicação."
-    - "Desenvolvimento com React / Redux sobre NodeJs com arquitetura modular"
-    - "Criação/Integração WebServices em NodeJs."
+    - "Redesign da plataforma, melhorando a experiência do usuário e a consistência da aplicação."
+    - "Desenvolvimento com React e Redux sobre Node.js, com arquitetura modular."
+    - "Criação e integração de web services em Node.js."
   en:
     - "Platform redesign improving user experience and application consistency."
-    - "Development with React / Redux on NodeJs with modular architecture"
-    - "Creation / Integration of WebServices in NodeJs."
+    - "Development with React and Redux on Node.js, with a modular architecture."
+    - "Creation and integration of web services in Node.js."

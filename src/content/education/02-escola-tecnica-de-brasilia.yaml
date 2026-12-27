@@ -12,9 +12,9 @@ courses:
     date: "2010-01"
   - name:
       pt: "Programação orientada a objetos em Java"
-      en: "object-oriented programming in Java"
+      en: "Object-oriented programming in Java"
     date: "2010-01"
   - name:
-      pt: "Modelagem de dados com MySQL e Acess"
-      en: "Data modeling with MySQL and Acess"
+      pt: "Modelagem de dados com MySQL e Access"
+      en: "Data modeling with MySQL and Access"
     date: "2010-01"
