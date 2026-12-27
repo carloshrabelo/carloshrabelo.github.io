@@ -1,6 +1,6 @@
 ---
 section: utils
-order: 4
+order: 5
 title:
   pt: "Batch loader com DataLoader"
   en: "Batch loader with DataLoader"
@@ -14,7 +14,7 @@ tags: [TypeScript, DataLoader, Performance, Vitest]
 
 ```ts
 import buildUrl from "../buildUrl"
-import { request } from "../request"
+import { typedFetch } from "../typedFetch"
 import { usersEndpoints } from "./endpoints"
 import type { User, UserPage } from "./types"
 
@@ -27,7 +27,7 @@ export async function loadUsers(
   const valid = ids.filter((id) => id.trim())
   if (!valid.length) return ids.map(() => null)
 
-  const { items } = await request<UserPage>(
+  const { items } = await typedFetch<UserPage>(
     buildUrl(usersEndpoints.list, {
       ids: valid.join(","),
       page_size: valid.length,

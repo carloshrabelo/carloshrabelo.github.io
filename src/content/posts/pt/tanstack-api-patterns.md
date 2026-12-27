@@ -64,7 +64,7 @@ export function useUpdateUser(
   return useMutation({
     ...options, // before: hook-owned fields can't be overridden
     mutationFn: (changes) =>
-      request<User>(usersEndpoints.detail(id), {
+      typedFetch<User>(usersEndpoints.detail(id), {
         method: "PATCH",
         body: JSON.stringify(changes),
       }),
@@ -143,7 +143,7 @@ Desativar 30 usuários de uma vez, quando a API só tem o PATCH individual, são
 mutationFn: async (patches: UserPatch[]) => {
   const results = await Promise.allSettled(
     patches.map(({ id, ...changes }) =>
-      request<User>(usersEndpoints.detail(id), { method: "PATCH", body: JSON.stringify(changes) }),
+      typedFetch<User>(usersEndpoints.detail(id), { method: "PATCH", body: JSON.stringify(changes) }),
     ),
   )
   const saved = results.flatMap((result) => (result.status === "fulfilled" ? [result.value] : []))

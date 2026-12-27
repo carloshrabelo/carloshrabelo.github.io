@@ -106,23 +106,6 @@ export interface operations {
 }
 ```
 
-**`request.ts`**
-
-```ts
-/** fetch with a typed body that throws on HTTP errors, so TanStack Query sees them. */
-export async function request<T>(
-  url: string,
-  init: RequestInit = {}
-): Promise<T> {
-  const response = await fetch(url, {
-    ...init,
-    headers: { "Content-Type": "application/json", ...init.headers },
-  })
-  if (!response.ok) throw new Error(`HTTP ${response.status}`)
-  return response.json() as Promise<T>
-}
-```
-
 **`users/index.ts`**
 
 ```ts

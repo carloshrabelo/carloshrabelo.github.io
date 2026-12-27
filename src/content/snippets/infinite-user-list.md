@@ -21,7 +21,7 @@ import {
 
 import buildParams from "../buildParams"
 import buildUrl from "../buildUrl"
-import { request } from "../request"
+import { typedFetch } from "../typedFetch"
 import { usersEndpoints } from "./endpoints"
 import { usersKeys } from "./keys"
 import type { GetUserListParams, User, UserPage } from "./types"
@@ -57,7 +57,7 @@ export const useInfiniteUserList = (
     queryKey: usersKeys.infinite(query),
     initialPageParam: null as Cursor,
     queryFn: ({ pageParam, signal }) =>
-      request<UserPage>(
+      typedFetch<UserPage>(
         buildUrl(usersEndpoints.list, {
           ...query,
           ...(pageParam ? { cursor: pageParam } : {}),

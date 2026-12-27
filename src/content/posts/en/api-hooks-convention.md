@@ -96,7 +96,7 @@ export const useGetUser = <TData = User>(
     ...options,
     queryKey: usersKeys.detail(id, params),
     queryFn: ({ signal }) =>
-      request<User>(buildUrl(usersEndpoints.detail(id!), { ...params }), {
+      typedFetch<User>(buildUrl(usersEndpoints.detail(id!), { ...params }), {
         signal,
       }),
     enabled: Boolean(id) && enabled,
