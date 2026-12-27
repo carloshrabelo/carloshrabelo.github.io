@@ -1,0 +1,69 @@
+---
+import { getImage } from "astro:assets"
+import logo from "../assets/logo.png"
+import Avatar from "./Avatar.astro"
+import LanguageSwitcher from "./LanguageSwitcher.astro"
+import { languages, type Lang } from "../i18n/ui"
+import { profile } from "../data/profile"
+
+interface Props {
+  lang: Lang
+}
+
+const { lang } = Astro.props
+const logoImage = await getImage({ src: logo, height: 40, format: "png" })
+---
+
+<header class="top">
+  <LanguageSwitcher lang={lang} />
+  <a class="home" href={languages[lang].path} aria-label={profile.name}>
+    <Avatar id="top" style="width: 40px; margin-right: 10px" />
+    <img class="logo" src={logoImage.src} alt="" width="43" height="20" />
+  </a>
+</header>
+
+<style>
+  .top {
+    color: #fff;
+    background: var(--aside-bg);
+    top: 0;
+    position: fixed;
+    padding: 0.5rem 2rem;
+    left: var(--aside-width);
+    right: 0;
+    display: flex;
+    justify-content: space-between;
+    flex-direction: row-reverse;
+    align-items: center;
+  }
+  @media (max-width: 1170px) {
+    .top {
+      left: 0;
+    }
+  }
+  @media print {
+    .top {
+      display: none;
+    }
+  }
+
+  .logo {
+    height: 20px;
+    width: auto;
+  }
+  @media (min-width: 1170px) {
+    .logo {
+      display: none;
+    }
+  }
+
+  .home {
+    display: flex;
+    align-items: center;
+  }
+  @media (min-width: 1170px) {
+    .home {
+      display: none;
+    }
+  }
+</style>

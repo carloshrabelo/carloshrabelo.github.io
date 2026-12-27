@@ -1,0 +1,54 @@
+import { defineCollection } from "astro:content"
+import { glob } from "astro/loaders"
+import { z } from "astro/zod"
+
+/** Year-month, e.g. "2022-10". */
+const yearMonth = z
+  .string()
+  .regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Use o formato YYYY-MM")
+
+/** A text in Portuguese (required) with an optional English version. */
+const localized = <T extends z.ZodType>(schema: T) =>
+  z.object({ pt: schema, en: schema.optional() })
+
+const experience = defineCollection({
+  loader: glob({
+    pattern: "**/*.{yaml,yml}",
+    base: "./src/content/experience",
+  }),
+  schema: z.object({
+    company: z.string(),
+    role: localized(z.string()),
+    start: yearMonth,
+    /** Omit for the current job. */
+    end: yearMonth.optional(),
+    /** Each item may contain inline Markdown links: [text](https://…) */
+    description: localized(z.array(z.string())).optional(),
+    technologies: z.array(z.string()).default([]),
+  }),
+})
+
+const education = defineCollection({
+  loader: glob({ pattern: "**/*.{yaml,yml}", base: "./src/content/education" }),
+  schema: z.object({
+    order: z.number(),
+    institution: localized(z.string()),
+    start: yearMonth.optional(),
+    end: yearMonth.optional(),
+    courses: z
+      .array(z.object({ name: localized(z.string()), date: yearMonth }))
+      .default([]),
+  }),
+})
+
+const projects = defineCollection({
+  loader: glob({ pattern: "**/*.{yaml,yml}", base: "./src/content/projects" }),
+  schema: z.object({
+    order: z.number(),
+    title: localized(z.string()),
+    about: localized(z.string()),
+    description: localized(z.array(z.string())).optional(),
+  }),
+})
+
+export const collections = { experience, education, projects }

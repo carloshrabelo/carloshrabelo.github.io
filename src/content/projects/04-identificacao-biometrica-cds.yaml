@@ -1,0 +1,14 @@
+order: 4
+title:
+  pt: "Identificação Biométrica - CDS"
+  en: "Biometric Identification - CDS"
+about:
+  pt: "Projeto do Tribunal Superior Eleitoral voltado para o combate a fraudes eleitorais por meio de análises biométricas."
+  en: "Project created to combat electoral fraud using biometric analysis implemented in a nation wide scale for the Superior Electoral Court."
+description:
+  pt:
+    - "Customização do OBIEE."
+    - "Criação de webapps integradas ao OBIEE."
+  en:
+    - "Customization of Oracle Business Intelligence Suite, Enterprise Edition (OBIEE)"
+    - "Creation of web applications integrated with OBIEE."

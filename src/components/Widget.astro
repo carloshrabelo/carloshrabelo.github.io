@@ -1,0 +1,31 @@
+---
+interface Props {
+  title: string
+  class?: string
+}
+
+const { title, class: className } = Astro.props
+---
+
+<div class:list={["box", className]}>
+  <h2 class="title">{title}</h2>
+  <slot />
+</div>
+
+<style>
+  .title {
+    text-transform: capitalize;
+    color: #ffffff;
+    font-size: 30px;
+    line-height: 30px;
+  }
+  .box {
+    color: var(--aside-color);
+    margin: 0.5rem 1rem;
+    margin-top: 0;
+    padding: 0 !important;
+  }
+  .box + .box {
+    border-top: 1px solid var(--nav-bg);
+  }
+</style>

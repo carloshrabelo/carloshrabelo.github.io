@@ -1,0 +1,29 @@
+/* Design tokens — palette: https://flatuicolors.com/palette/ca */
+:root {
+  --bg: #f4f4f4;
+  --padding: 1rem;
+  --color-text: #000;
+  --color-link: #576674;
+  --color-primary: #0abde3;
+  --color-divider: rgba(0, 0, 0, 0.2);
+
+  --font-body: "Nunito Sans", Roboto, OpenSansRegular, Arial, sans-serif;
+
+  --aside-bg: #222f3e;
+  --aside-color: #c8d6e5;
+  --aside-color-hover: #fff;
+  --aside-width: 300px;
+
+  --nav-bg: #576574;
+  --nav-color: #c8d6e5;
+  --nav-color-hover: #fff;
+  --nav-width: 6rem;
+
+  --topbar-height: 40px;
+}
+
+/*
+ * Breakpoints (CSS custom properties cannot be used in media queries):
+ *   small  450px  · medium 768px · large 1170px
+ * "below large" = (max-width: 1170px) · "above large" = (min-width: 1170px)
+ */
