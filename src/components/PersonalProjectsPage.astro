@@ -15,7 +15,7 @@ interface Props {
 const { lang } = Astro.props
 const t = useTranslations(lang)
 const title = t("personal projects")
-const projects = (await getCollection("personalProjects")).sort(
+const projects = (await getCollection("personalProjects")).toSorted(
   (a, b) => a.data.order - b.data.order
 )
 const hostLabel = (url: string) => url.replace(/^https?:\/\/|\/$/g, "")
