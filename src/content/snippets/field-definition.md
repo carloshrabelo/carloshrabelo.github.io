@@ -1,6 +1,6 @@
 ---
 section: utils
-order: 3
+order: 4
 title:
   pt: "Campos declarativos com caminhos tipados"
   en: "Declarative fields with typed paths"

@@ -1,6 +1,6 @@
 ---
 section: utils
-order: 4
+order: 5
 title:
   pt: "createBatchLoader"
   en: "createBatchLoader"

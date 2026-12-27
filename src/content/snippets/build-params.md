@@ -1,39 +1,14 @@
 ---
 section: utils
-order: 2
+order: 3
 title:
   pt: "buildParams"
   en: "buildParams"
 about:
-  pt: 'Prepara um objeto (ou URLSearchParams) para virar chave de cache e query string, em três passos: limpa os vazios (undefined sempre; null e "" a menos que keepNull ou keepEmptyString), aplica valores padrão e renomeia as chaves com alias, e ordena tudo em ordem alfabética. Com paginated, page_number e page_size entram sozinhos. Mantém 0 e false. A mesma busca gera sempre a mesma chave.'
-  en: 'Prepares an object (or URLSearchParams) to become a cache key and query string, in three steps: drops empty values (undefined always; null and "" unless keepNull or keepEmptyString), applies defaults and renames keys with alias, and sorts them alphabetically. With paginated, page_number and page_size are added on their own. Keeps 0 and false. The same search always gives the same key.'
+  pt: "Prepara um objeto (ou URLSearchParams) para virar chave de cache e query string, em três passos: limpa os vazios com o cleanObject (aceita as mesmas opções), aplica valores padrão e renomeia as chaves com alias, e ordena tudo em ordem alfabética. Com paginated, page_number e page_size entram sozinhos. A mesma busca gera sempre a mesma chave."
+  en: "Prepares an object (or URLSearchParams) to become a cache key and query string, in three steps: drops empty values with cleanObject (it takes the same options), applies defaults and renames keys with alias, and sorts them alphabetically. With paginated, page_number and page_size are added on their own. The same search always gives the same key."
 tags: [TypeScript, Vitest]
 ---
-
-**`cleanObject.ts`**
-
-```ts
-export type CleanObjectConfig = Readonly<{
-  /** Keep null values. Defaults to false. */
-  keepNull?: boolean
-  /** Keep empty strings. Defaults to false. */
-  keepEmptyString?: boolean
-}>
-
-/** Drops undefined (always), null and "" (unless kept). Keeps 0 and false. */
-export const cleanObject = <T extends Record<string, unknown>>(
-  obj: T,
-  { keepNull = false, keepEmptyString = false }: CleanObjectConfig = {}
-): Partial<T> =>
-  Object.fromEntries(
-    Object.entries(obj).filter(
-      ([, value]) =>
-        value !== undefined &&
-        (keepNull || value !== null) &&
-        (keepEmptyString || value !== "")
-    )
-  ) as Partial<T>
-```
 
 **`buildParams.ts`**
 
@@ -99,25 +74,13 @@ import { describe, expect, it } from "vitest"
 import { buildParams } from "./buildParams"
 
 describe("buildParams", () => {
-  it("drops undefined, null and empty strings, keeping 0 and false", () => {
-    expect(
-      buildParams({
-        total: 0,
-        valid: false,
-        search: "",
-        query: null,
-        init: undefined,
-      })
-    ).toEqual({ total: 0, valid: false })
-  })
-
-  it("keeps null and empty strings when asked", () => {
-    expect(
-      buildParams(
-        { search: "", query: null },
-        { keepNull: true, keepEmptyString: true }
-      )
-    ).toEqual({ query: null, search: "" })
+  it("cleans with cleanObject's rules, and passes its options", () => {
+    expect(buildParams({ total: 0, search: "", query: null })).toEqual({
+      total: 0,
+    })
+    expect(buildParams({ query: null }, { keepNull: true })).toEqual({
+      query: null,
+    })
   })
 
   it("renames keys with alias", () => {
