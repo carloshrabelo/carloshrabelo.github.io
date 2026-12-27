@@ -1,6 +1,13 @@
 ---
 import Icon from "./Icon.astro"
 import { githubUrl, linkedinUrl, profile } from "../data/profile"
+import type { Lang } from "../i18n/ui"
+import { useTranslations } from "../i18n/utils"
+
+interface Props {
+  lang: Lang
+}
+const t = useTranslations(Astro.props.lang)
 const contacts = [
   {
     icon: "at",
@@ -28,6 +35,10 @@ const contacts = [
 
 <div class="header">
   <h1 class="fullname">{profile.name}</h1>
+  <p class="headline">
+    <span>{t("headline")}</span>
+    <span class="headline-location">{t("location")}</span>
+  </p>
   <div class="contacts">
     {contacts.map(({ icon, href, text, label, external }) => (
       <div class="contact">
@@ -42,6 +53,8 @@ const contacts = [
       </div>
     ))}
   </div>
+  <!-- The sidebar bio is not printed: the PDF gets a short summary instead. -->
+  <p class="summary">{t("cv.summary")}</p>
 </div>
 
 <style>
@@ -53,8 +66,60 @@ const contacts = [
     fill: var(--color-primary);
   }
   @media print {
+    .header {
+      padding: 0.25rem 1rem 0.6rem;
+    }
     .header h1 {
-      margin: 0.5rem 0;
+      margin: 0.25rem 0;
+    }
+    .headline {
+      margin-bottom: 0.4rem;
+    }
+  }
+
+  .headline {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 0.75rem;
+    margin: -0.25rem 0 0.75rem;
+    font-size: 1.15em;
+    font-weight: 650;
+    color: var(--color-primary);
+  }
+  .headline-location {
+    color: #4a5562;
+    font-weight: 400;
+  }
+  .headline-location::before {
+    content: "";
+    display: inline-block;
+    width: 1px;
+    height: 0.9em;
+    margin-right: 0.75rem;
+    vertical-align: -0.1em;
+    background: var(--color-divider);
+  }
+  @media (max-width: 450px) {
+    .headline {
+      flex-direction: column;
+      align-items: center;
+    }
+    .headline-location::before {
+      display: none;
+    }
+  }
+
+  .summary {
+    display: none;
+  }
+  @media print {
+    .summary {
+      display: block;
+      max-width: 62ch;
+      margin: 0.4rem auto 0;
+      text-align: center;
+      text-wrap: balance;
     }
   }
 

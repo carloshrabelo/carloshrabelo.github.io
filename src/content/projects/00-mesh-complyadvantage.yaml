@@ -2,8 +2,8 @@ order: 0
 title:
   pt: "Mesh - ComplyAdvantage"
 about:
-  pt: "Plataforma de compliance da ComplyAdvantage que reúne triagem de clientes, monitoramento contínuo, triagem de pagamentos e monitoramento de transações para a detecção de riscos de crimes financeiros e lavagem de dinheiro (AML)."
-  en: "ComplyAdvantage's compliance platform that brings together customer screening, ongoing monitoring, payment screening and transaction monitoring to detect financial crime and money laundering (AML) risk."
+  pt: "Plataforma de compliance que reúne triagem de clientes, monitoramento contínuo, triagem de pagamentos e monitoramento de transações para detectar riscos de crimes financeiros e lavagem de dinheiro (AML)."
+  en: "Compliance platform that brings together customer screening, ongoing monitoring, payment screening and transaction monitoring to detect financial crime and money laundering (AML) risk."
 description:
   pt:
     - "Desenvolvimento do front-end da plataforma e da biblioteca de componentes do design system."

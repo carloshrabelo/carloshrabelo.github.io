@@ -3,11 +3,15 @@ import Badge from "./Badge.astro"
 import Period from "./Period.astro"
 import type { Lang } from "../i18n/ui"
 import { renderInlineMarkdown } from "../lib/inline-markdown"
+import { useTranslations } from "../i18n/utils"
 
 interface Props {
   lang: Lang
-  title?: string
+  title: string
   company?: string
+  /** Client served through a consultancy (shown first). */
+  client?: string
+  location?: string
   period?: { start: string; end?: string | null }
   about?: string
   description?: string[]
@@ -18,22 +22,34 @@ const {
   lang,
   title,
   company,
+  client,
+  location,
   period,
   about,
   description = [],
   technologies = [],
 } = Astro.props
+const t = useTranslations(lang)
 ---
 
-<div class="entry">
-  {title && <h3>{title}</h3>}
-  {(company || period) && (
-    <div class="meta">
-      {company && <strong>{company}</strong>}
-      {period && <Period lang={lang} {...period} />}
-    </div>
+<article class="entry">
+  <div class="head">
+    <h3>{title}</h3>
+    {period && <Period lang={lang} {...period} abbreviated />}
+  </div>
+  {company && (
+    <p class="org">
+      <strong>{client ?? company}</strong>
+      {client && (
+        <span class="via">
+          {" "}
+          {t("via")} {company}
+        </span>
+      )}
+      {location && <span class="location">{location}</span>}
+    </p>
   )}
-  {about && <div>{about}</div>}
+  {about && <p class="about">{about}</p>}
   {description.length > 0 && (
     <ul class="description">
       {description.map((item) => (
@@ -41,36 +57,78 @@ const {
       ))}
     </ul>
   )}
-  {technologies.map((tech) => (
-    <Badge>{tech}</Badge>
-  ))}
-</div>
+  {technologies.length > 0 && (
+    <div class="stack">
+      {technologies.map((tech) => (
+        <Badge>{tech}</Badge>
+      ))}
+    </div>
+  )}
+</article>
 
 <style>
-  .meta {
+  .entry {
+    padding: 0.6rem 0 0.9rem;
+  }
+  .entry + .entry {
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+  }
+  .head {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: baseline;
     column-gap: 1rem;
   }
-  .meta :global(.period) {
-    float: none;
-    height: auto;
-    margin-left: auto;
-  }
-  @media (max-width: 450px) {
-    .meta :global(.period) {
-      margin-left: 0;
-    }
-  }
-  .entry h3 {
+  .head h3 {
+    margin: 0;
     font-size: 1.15em;
     font-weight: 750;
-    margin-bottom: 0.15rem;
+  }
+  .head :global(.period) {
+    float: none;
+    height: auto;
+    display: inline;
+    color: #4a5562;
+    font-size: 0.9em;
+    white-space: nowrap;
+  }
+  .head :global(.period > span) {
+    margin-left: 0;
+  }
+  .org {
+    margin: 0.1rem 0 0.35rem;
+  }
+  .location,
+  .via {
+    color: #4a5562;
+  }
+  .location::before {
+    content: ", ";
+    color: #4a5562;
+  }
+  .about {
+    margin: 0.15rem 0 0.3rem;
   }
   .description {
-    margin-bottom: 0.25rem;
-    margin-top: 0.25rem;
+    margin: 0.25rem 0 0.4rem;
+  }
+  .stack {
+    line-height: 1.9;
+  }
+  @media print {
+    .entry {
+      padding: 0.3rem 0 0.45rem;
+      break-inside: avoid;
+    }
+    .description {
+      margin: 0.15rem 0 0.25rem;
+    }
+    .stack {
+      line-height: 1.55;
+    }
+    .org {
+      margin-bottom: 0.2rem;
+    }
   }
 </style>

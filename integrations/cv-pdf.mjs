@@ -58,9 +58,9 @@ async function printPdfs(origin, pages) {
   try {
     const pdfs = []
     for (const { path } of pages) {
-      // A pt-BR browser locale keeps the language auto-detection on "/".
+      // An English browser locale keeps the language auto-detection on "/".
       const page = await browser.newPage({
-        locale: "pt-BR",
+        locale: "en-US",
         reducedMotion: "reduce",
       })
       await page.goto(origin + path, { waitUntil: "networkidle" })

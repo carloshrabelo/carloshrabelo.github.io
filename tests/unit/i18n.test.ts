@@ -21,21 +21,26 @@ describe("formatMonth", () => {
 })
 
 describe("formatPeriod", () => {
+  it("abbreviates months when asked", () => {
+    expect(formatPeriod({ start: "2024-04" }, "en", false, "short")).toBe(
+      "Apr 2024 – present"
+    )
+  })
   it("uses 'atual' / 'present' for ongoing items", () => {
     expect(formatPeriod({ start: "2022-10" }, "pt-br")).toBe(
-      "outubro 2022 - atual"
+      "outubro 2022 – atual"
     )
     expect(formatPeriod({ start: "2022-10" }, "en")).toBe(
-      "October 2022 - present"
+      "October 2022 – present"
     )
   })
   it("formats ranges", () => {
     expect(formatPeriod({ start: "2021-04", end: "2022-10" }, "en")).toBe(
-      "April 2021 - October 2022"
+      "April 2021 – October 2022"
     )
     expect(
       formatPeriod({ start: "2011-01", end: "2013-01" }, "pt-br", true)
-    ).toBe("2011 - 2013")
+    ).toBe("2011 – 2013")
   })
   it("formats a single date when end is null", () => {
     expect(formatPeriod({ start: "2010-01", end: null }, "pt-br", true)).toBe(
@@ -54,9 +59,10 @@ describe("localize", () => {
 
 describe("getLangFromUrl", () => {
   it("reads the language from the path", () => {
-    expect(getLangFromUrl(new URL("https://x.dev/en/"))).toBe("en")
-    expect(getLangFromUrl(new URL("https://x.dev/"))).toBe("pt-br")
-    expect(getLangFromUrl(new URL("https://x.dev/foo"))).toBe("pt-br")
+    expect(getLangFromUrl(new URL("https://x.dev/pt/"))).toBe("pt-br")
+    expect(getLangFromUrl(new URL("https://x.dev/pt/projetos/"))).toBe("pt-br")
+    expect(getLangFromUrl(new URL("https://x.dev/"))).toBe("en")
+    expect(getLangFromUrl(new URL("https://x.dev/projects/"))).toBe("en")
   })
 })
 

@@ -1,26 +1,22 @@
-company: "Juntos Somos mais"
+company: "Juntos Somos Mais"
 role:
   pt: "Engenheiro Front-End"
-  en: "Front-end engineer"
+  en: "Front-End Engineer"
 start: "2020-04"
 end: "2020-10"
 description:
   pt:
-    - "Criação e implementação das melhores soluções para auxiliar o negócio sempre visando qualidade, experiência do usuário e compartilhamento das melhores práticas."
+    - "Criação e implementação de soluções para o negócio, com foco em qualidade, experiência do usuário e compartilhamento de boas práticas."
     - "Desenvolvimento colaborativo da [biblioteca de componentes visuais](https://github.com/juntossomosmais/venice)."
   en:
-    - "Creation and implementation of the best solutions to assist the business always aiming at quality,  user experience and sharing the best practices."
-    - "Made collaborative contributions to the Design System [library](https://github.com/juntossomosmais/venice)."
+    - "Built solutions for the business with a focus on quality, user experience and sharing good practices."
+    - "Contributed to the design system [component library](https://github.com/juntossomosmais/venice)."
 technologies:
   - "Styled Components"
   - "JavaScript"
   - "TypeScript"
   - "React"
-  - "NextJs"
+  - "Next.js"
   - "Jest"
   - "Redux"
-  - "NodeJS"
-  - "Git"
-  - "GitHub"
-  - "Jira"
-  - "Agile"
+  - "Node.js"

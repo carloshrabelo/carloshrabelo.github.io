@@ -3,13 +3,13 @@ export const languages = {
     label: "Português",
     htmlLang: "pt-BR",
     ogLocale: "pt_BR",
-    path: "/",
+    path: "/pt/",
   },
-  en: { label: "English", htmlLang: "en", ogLocale: "en_US", path: "/en/" },
+  en: { label: "English", htmlLang: "en", ogLocale: "en_US", path: "/" },
 } as const
 
 export type Lang = keyof typeof languages
-export const defaultLang: Lang = "pt-br"
+export const defaultLang: Lang = "en"
 
 export const ui = {
   "pt-br": {
@@ -18,12 +18,18 @@ export const ui = {
       "Site pessoal de Engenheiro Front-End, sempre em busca do conhecimento.",
     "about.desc":
       "Engenheiro Front-End com mais de 10 anos de experiência criando interfaces web com React e TypeScript, com foco em design systems, qualidade de código e performance. Zoukeiro nas horas vagas: assim como a dança, codificação também é uma forma de arte.",
+    "cv.summary":
+      "Engenheiro Front-End com mais de 10 anos de experiência em React e TypeScript, com foco em design systems, qualidade de código e performance. Baseado em Lisboa.",
     curriculum: "Currículo",
     contacts: "contatos",
     present: "atual",
     formation: "formação",
     languages: "idiomas",
-    knowledges: "Conhecimentos",
+    knowledges: "Competências",
+    "earlier experience": "Experiência anterior",
+    via: "pela",
+    headline: "Engenheiro Front-End",
+    location: "Lisboa, Portugal",
     "professional experience": "Experiência Profissional",
     projects: "projetos",
     "personal projects": "projetos pessoais",
@@ -50,12 +56,18 @@ export const ui = {
       "Personal website of a Front-End Engineer, always in pursuit of knowledge.",
     "about.desc":
       "Front-End Engineer with 10+ years of experience building web interfaces with React and TypeScript, focused on design systems, code quality and performance. Zoukeiro in his spare time: like dance, coding is also an art form.",
+    "cv.summary":
+      "Front-End Engineer with 10+ years of experience in React and TypeScript, focused on design systems, code quality and performance. Based in Lisbon.",
     curriculum: "Curriculum",
     contacts: "contacts",
     present: "present",
-    formation: "formation",
+    formation: "Education",
     languages: "languages",
-    knowledges: "knowledges",
+    knowledges: "Skills",
+    "earlier experience": "Earlier experience",
+    via: "via",
+    headline: "Front-End Engineer",
+    location: "Lisbon, Portugal",
     "professional experience": "Professional experience",
     projects: "projects",
     "personal projects": "personal projects",
