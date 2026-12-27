@@ -24,7 +24,7 @@ export function useUsersTable() {
   const filters: UserFilters = {
     search: params.get("search") ?? undefined,
     status: (params.get("status") as UserFilters["status"]) ?? undefined,
-    page: Number(params.get("page") ?? DEFAULT_PAGE.page),
+    number: Number(params.get("page") ?? DEFAULT_PAGE.number),
     size: Number(params.get("size") ?? DEFAULT_PAGE.size),
   }
 
@@ -35,10 +35,12 @@ export function useUsersTable() {
     setParams((current) => {
       const merged = new URLSearchParams(current)
       for (const [key, value] of Object.entries(next)) {
-        if (value === undefined || value === "") merged.delete(key)
-        else merged.set(key, String(value))
+        // `number` is the page: it is "page" in the URL.
+        const name = key === "number" ? "page" : key
+        if (value === undefined || value === "") merged.delete(name)
+        else merged.set(name, String(value))
       }
-      if (!("page" in next)) merged.delete("page")
+      if (!("number" in next)) merged.delete("page")
       return merged
     })
 

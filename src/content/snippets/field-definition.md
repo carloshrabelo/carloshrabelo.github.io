@@ -5,8 +5,8 @@ title:
   pt: "Campos declarativos com caminhos tipados"
   en: "Declarative fields with typed paths"
 about:
-  pt: 'Descreve uma tela de detalhes como dados: cada campo diz onde está o valor (um caminho como "profile.name", conferido pelo TypeScript), o rótulo, quando aparece e como é formatado. Uma função pura resolve a lista para um objeto, e um hook a memoriza. Valores vazios somem sozinhos, sem um if por campo.'
-  en: 'Describes a details screen as data: each field says where its value is (a path like "profile.name", checked by TypeScript), its label, when it shows and how it is formatted. A pure function resolves the list for an object, and a hook memoizes it. Empty values drop out on their own, with no if per field.'
+  pt: 'Descreve uma tela de detalhes como dados: cada FieldDefinition diz onde está o valor (value, um caminho como "profile.name" conferido pelo TypeScript), o rótulo (uma chave de tradução ou uma função), quando aparece (visible), o padrão (defaultValue) e a formatação (transform). createFieldResolver é uma função pura; useFieldResolver junta a tradução e memoriza. undefined some sempre, e null e "" somem por padrão (exclude).'
+  en: 'Describes a details screen as data: each FieldDefinition says where its value is (value, a path like "profile.name" checked by TypeScript), its label (a translation key or a function), when it shows (visible), its default (defaultValue) and its formatting (transform). createFieldResolver is a pure function; useFieldResolver adds translation and memoizes. undefined always drops out, and null and "" do by default (exclude).'
 tags: [TypeScript, React, Vitest]
 ---
 
@@ -67,41 +67,71 @@ import type { ReactNode } from "react"
 
 import { getValue, type Path, type PathValue } from "./path"
 
+export type Translate = (key: string) => string
+
+type Context<T> = { item: T; t: Translate }
+
 export type FieldDefinition<T, P extends Path<T> = Path<T>> = {
   [K in P]: {
-    /** Text, or a function of the whole item. */
-    label: ReactNode | ((item: T) => ReactNode)
-    path: K
-    /** Shown when the value is missing (null, undefined or ""). */
-    fallback?: ReactNode
-    /** Receives the raw value and the item: false hides the field. */
+    /** A translation key, or a function of the item that returns a node. */
+    label: string | ((context: Context<T>) => ReactNode)
+    /** Dot path into T, checked at compile time. */
+    value: K
+    /** Shown when the value is null or undefined. */
+    defaultValue?: ReactNode
+    /** Raw value (before defaultValue) and the item: false hides the field. */
     visible?: (value: PathValue<T, K>, item: T) => boolean
     /** Formats a value that is present. */
-    format?: (value: NonNullable<PathValue<T, K>>, item: T) => ReactNode
+    transform?: (
+      value: NonNullable<PathValue<T, K>>,
+      context: Context<T>
+    ) => ReactNode
   }
 }[P]
 
 export type ResolvedField = { key: string; label: ReactNode; value: ReactNode }
 
-const isMissing = (value: unknown) =>
-  value === undefined || value === null || value === ""
+/** Falsy kinds dropped on top of undefined, which is always dropped. */
+export type ExcludedFalsy = "null" | "empty" | "false"
+export const DEFAULT_EXCLUDE: readonly ExcludedFalsy[] = ["null", "empty"]
 
-/** Pure: returns a function that turns an item into label/value rows. */
-export function createFieldResolver<T>(fields: readonly FieldDefinition<T>[]) {
+export type FieldResolverOptions = {
+  t?: Translate
+  exclude?: readonly ExcludedFalsy[]
+}
+
+const isExcluded = (value: unknown, exclude: readonly ExcludedFalsy[]) =>
+  value === undefined ||
+  (value === null && exclude.includes("null")) ||
+  (value === "" && exclude.includes("empty")) ||
+  (value === false && exclude.includes("false"))
+
+/** Pure (no React): returns a function that turns an item into label/value rows. */
+export function createFieldResolver<T>(
+  fields: readonly FieldDefinition<T>[],
+  { t = (key) => key, exclude = DEFAULT_EXCLUDE }: FieldResolverOptions = {}
+) {
   return (item: T): ResolvedField[] =>
     fields.flatMap((field) => {
-      const raw = getValue(item, field.path)
+      const raw = getValue(item, field.value)
       if (field.visible && !field.visible(raw as never, item)) return []
-      if (isMissing(raw) && field.fallback === undefined) return []
 
+      const missing = raw === null || raw === undefined
+      // A defaultValue opts the field out of exclusion.
+      if (field.defaultValue === undefined ? isExcluded(raw, exclude) : false)
+        return []
+
+      const context = { item, t }
       const label =
-        typeof field.label === "function" ? field.label(item) : field.label
-      const value = isMissing(raw)
-        ? field.fallback
-        : field.format
-          ? field.format(raw as never, item)
+        typeof field.label === "function"
+          ? field.label(context)
+          : t(field.label)
+      const value = missing
+        ? field.defaultValue
+        : field.transform
+          ? field.transform(raw as never, context)
           : String(raw)
-      return [{ key: field.path, label, value }]
+      return [{ key: field.value, label, value }]
     })
 }
 ```
@@ -116,38 +146,65 @@ import { createFieldResolver, type FieldDefinition } from "./fields"
 
 type User = {
   status: "active" | "invited"
-  profile: { name: string; phone?: string | null }
+  profile: { name: string; phone?: string | null; nickname?: string }
+  notifications: { email: boolean }
+}
+
+const ana: User = {
+  status: "active",
+  profile: { name: "Ana" },
+  notifications: { email: false },
 }
 
 const fields: FieldDefinition<User>[] = [
-  { label: "Name", path: "profile.name" },
-  { label: "Phone", path: "profile.phone" },
-  { label: "Status", path: "status", format: (s) => s.toUpperCase() },
-  { label: "Invite", path: "status", visible: (s) => s === "invited" },
+  { label: "fields.name", value: "profile.name" },
+  { label: "fields.phone", value: "profile.phone" },
+  {
+    label: "fields.status",
+    value: "status",
+    transform: (s, { t }) => t(`status.${s}`),
+  },
+  { label: "fields.invite", value: "status", visible: (s) => s === "invited" },
 ]
 
-const resolve = createFieldResolver(fields)
+const t = (key: string) => `«${key}»`
 
 describe("createFieldResolver", () => {
-  it("resolves paths and formats values", () => {
-    expect(resolve({ status: "active", profile: { name: "Ana" } })).toEqual([
-      { key: "profile.name", label: "Name", value: "Ana" },
-      { key: "status", label: "Status", value: "ACTIVE" },
+  it("resolves paths, translates labels and transforms values", () => {
+    expect(createFieldResolver(fields, { t })(ana)).toEqual([
+      { key: "profile.name", label: "«fields.name»", value: "Ana" },
+      { key: "status", label: "«fields.status»", value: "«status.active»" },
     ])
   })
 
-  it("drops missing values unless there is a fallback", () => {
-    const withFallback = createFieldResolver<User>([
-      { label: "Phone", path: "profile.phone", fallback: "—" },
+  it("uses defaultValue for missing values", () => {
+    const resolve = createFieldResolver<User>([
+      { label: "Phone", value: "profile.phone", defaultValue: "—" },
+    ])
+    expect(resolve({ ...ana, profile: { name: "Ana", phone: null } })).toEqual([
+      { key: "profile.phone", label: "Phone", value: "—" },
+    ])
+  })
+
+  it("drops null and empty strings by default, and false only when asked", () => {
+    const rows = [
+      { label: "Nickname", value: "profile.nickname" },
+      { label: "E-mail alerts", value: "notifications.email" },
+    ] satisfies FieldDefinition<User>[]
+    const user = { ...ana, profile: { name: "Ana", nickname: "" } }
+    expect(createFieldResolver<User>(rows)(user).map((r) => r.label)).toEqual([
+      "E-mail alerts",
     ])
     expect(
-      withFallback({ status: "active", profile: { name: "Ana", phone: null } })
-    ).toEqual([{ key: "profile.phone", label: "Phone", value: "—" }])
+      createFieldResolver<User>(rows, { exclude: ["false"] })(user).map(
+        (r) => r.label
+      )
+    ).toEqual(["Nickname"])
   })
 
   it("hides fields whose visible rule fails", () => {
-    const rows = resolve({ status: "invited", profile: { name: "Ana" } })
-    expect(rows.map((row) => row.label)).toContain("Invite")
+    const rows = createFieldResolver(fields)({ ...ana, status: "invited" })
+    expect(rows.map((row) => row.label)).toContain("fields.invite")
   })
 })
 ```
@@ -157,13 +214,40 @@ describe("createFieldResolver", () => {
 **`useFieldResolver.ts`**
 
 ```ts
-import { useMemo } from "react"
+import { useEffect, useMemo, useRef } from "react"
+import { useTranslation } from "react-i18next"
 
-import { createFieldResolver, type FieldDefinition } from "./fields"
+import {
+  createFieldResolver,
+  type ExcludedFalsy,
+  type FieldDefinition,
+} from "./fields"
 
-/** Declare `fields` outside the component: the resolver stays the same between renders. */
-export function useFieldResolver<T>(fields: readonly FieldDefinition<T>[]) {
-  return useMemo(() => createFieldResolver(fields), [fields])
+type Options<T> = {
+  /** Declare it outside the component: a stable reference keeps the memo. */
+  fields: readonly FieldDefinition<T>[]
+  namespace: string
+  exclude?: readonly ExcludedFalsy[]
+}
+
+export function useFieldResolver<T>({
+  fields,
+  namespace,
+  exclude,
+}: Options<T>) {
+  const { t, i18n } = useTranslation(namespace)
+  // The resolver reads t through a ref, so it always uses the current one.
+  const tRef = useRef(t)
+  useEffect(() => {
+    tRef.current = t
+  })
+
+  return useMemo(
+    () =>
+      createFieldResolver(fields, { t: (key) => tRef.current(key), exclude }),
+    // The language is a dependency so the rows re-render translated.
+    [fields, exclude, i18n.language]
+  )
 }
 ```
 
@@ -178,28 +262,29 @@ type User = {
   status: "active" | "invited" | "disabled"
   profile: { name: string; email: string; phone?: string | null }
   createdAt: string
-  notifications: { email: boolean }
 }
 
 const USER_FIELDS: FieldDefinition<User>[] = [
-  { label: "Name", path: "profile.name" },
-  { label: "E-mail", path: "profile.email" },
-  { label: "Phone", path: "profile.phone", fallback: "—" },
+  { label: "fields.name", value: "profile.name" },
+  { label: "fields.email", value: "profile.email" },
+  { label: "fields.phone", value: "profile.phone", defaultValue: "—" },
   {
-    label: "Status",
-    path: "status",
-    format: (status) => <StatusBadge status={status} />,
+    label: "fields.status",
+    value: "status",
+    transform: (status, { t }) => (
+      <StatusBadge status={status}>{t(`status.${status}`)}</StatusBadge>
+    ),
   },
   {
-    label: "Member since",
-    path: "createdAt",
-    visible: (_, user) => user.status !== "invited",
-    format: (date) => new Date(date).toLocaleDateString(),
+    label: ({ item, t }) =>
+      t(item.status === "invited" ? "fields.invitedOn" : "fields.memberSince"),
+    value: "createdAt",
+    transform: (date) => new Date(date).toLocaleDateString(),
   },
 ]
 
 export function UserDetails({ user }: { user: User }) {
-  const resolve = useFieldResolver(USER_FIELDS)
+  const resolve = useFieldResolver({ fields: USER_FIELDS, namespace: "users" })
   return (
     <dl>
       {resolve(user).map((row) => (

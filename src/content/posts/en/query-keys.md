@@ -37,9 +37,9 @@ export const endpoints = {
 } as const
 
 export const useGetUsers = (filters: UserFilters) => {
-  const params = sanitizeObject(filters, {
-    renameKeys: { page: "page_number", size: "page_size" },
-    defaultValues: { page: 1, size: 25 },
+  const params = buildParams(filters, {
+    alias: { search: "q" },
+    paginated: true, // number/size → page_number/page_size, with defaults
   })
 
   return useQuery({
@@ -57,7 +57,7 @@ The first item is the endpoint path, from one `endpoints` object per service. Th
 
 ## Normalize before use
 
-The step that prevents the most bugs is normalizing the parameters before building the key: drop `undefined`, `null` and empty strings, apply defaults and rename to the API's names. I use [sanitizeObject](/snippets/#sanitize-object) for that. It also sorts the keys, so the query string comes out the same whatever order the filters were picked in.
+The step that prevents the most bugs is normalizing the parameters before building the key: drop `undefined`, `null` and empty strings, apply defaults and rename to the API's names. I use [buildParams](/snippets/#build-params) for that, with `alias` for the API's names and `paginated` for page and size. It also sorts the keys, so the query string comes out the same whatever order the filters were picked in.
 
 Without it, `{ search: "" }` and `{}` become two cache entries for the same query, and the screen shows a loading state it didn't need.
 

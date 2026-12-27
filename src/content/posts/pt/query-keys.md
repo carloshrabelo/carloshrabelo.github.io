@@ -37,9 +37,9 @@ export const endpoints = {
 } as const
 
 export const useGetUsers = (filters: UserFilters) => {
-  const params = sanitizeObject(filters, {
-    renameKeys: { page: "page_number", size: "page_size" },
-    defaultValues: { page: 1, size: 25 },
+  const params = buildParams(filters, {
+    alias: { search: "q" },
+    paginated: true, // number/size → page_number/page_size, with defaults
   })
 
   return useQuery({
@@ -57,7 +57,7 @@ O primeiro item é o caminho do endpoint, vindo de um objeto `endpoints` por ser
 
 ## Normalizar antes de usar
 
-O passo que mais evita bugs é normalizar os parâmetros antes de montar a chave: tirar `undefined`, `null` e strings vazias, aplicar valores padrão e renomear para os nomes da API. Uso o [sanitizeObject](/pt/snippets/#sanitize-object) para isso. Ele também ordena as chaves, então a query string sai igual não importa a ordem em que os filtros foram escolhidos.
+O passo que mais evita bugs é normalizar os parâmetros antes de montar a chave: tirar `undefined`, `null` e strings vazias, aplicar valores padrão e renomear para os nomes da API. Uso o [buildParams](/pt/snippets/#build-params) para isso, com `alias` para os nomes da API e `paginated` para a página e o tamanho. Ele também ordena as chaves, então a query string sai igual não importa a ordem em que os filtros foram escolhidos.
 
 Sem isso, `{ search: "" }` e `{}` viram duas entradas no cache para a mesma busca, e a tela mostra um loading que não precisava existir.
 

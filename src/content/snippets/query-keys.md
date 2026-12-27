@@ -5,8 +5,8 @@ title:
   pt: "useGetUsers e useGetUser"
   en: "useGetUsers and useGetUser"
 about:
-  pt: "Os hooks de busca. A chave é [endpoint, params]: o primeiro item vem do objeto endpoints e o segundo são os parâmetros normalizados pelo sanitizeObject, os mesmos que viram a query string. Invalidar [endpoints.users.list] atualiza todas as listas; [endpoints.users.list, params], só uma."
-  en: "The fetch hooks. The key is [endpoint, params]: the first item comes from the endpoints object and the second is the parameters normalized by sanitizeObject, the same ones that become the query string. Invalidating [endpoints.users.list] refreshes every list; [endpoints.users.list, params], just one."
+  pt: "Os hooks de busca. A chave é [endpoint, params]: o primeiro item vem do objeto endpoints e o segundo são os parâmetros normalizados pelo buildParams, os mesmos que viram a query string. Invalidar [endpoints.users.list] atualiza todas as listas; [endpoints.users.list, params], só uma."
+  en: "The fetch hooks. The key is [endpoint, params]: the first item comes from the endpoints object and the second is the parameters normalized by buildParams, the same ones that become the query string. Invalidating [endpoints.users.list] refreshes every list; [endpoints.users.list, params], just one."
 tags: [TanStack Query, TypeScript]
 ---
 
@@ -17,16 +17,13 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query"
 
 import buildUrl from "../buildUrl"
 import { request } from "../request"
-import sanitizeObject from "../sanitizeObject"
+import buildParams from "../buildParams"
 import { DEFAULT_PAGE } from "./constants"
 import { endpoints } from "./endpoints"
 import type { Page, User, UserFilters } from "./types"
 
 export const getUsersParams = (filters: UserFilters = {}) =>
-  sanitizeObject<UserFilters>(filters, {
-    renameKeys: { page: "page_number", size: "page_size" },
-    defaultValues: DEFAULT_PAGE,
-  })
+  buildParams(filters, { paginated: true, defaultValues: DEFAULT_PAGE })
 
 export const useGetUsers = (filters?: UserFilters) => {
   const params = getUsersParams(filters)

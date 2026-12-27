@@ -38,7 +38,8 @@ export type User = {
 export type UserFilters = {
   search?: string
   status?: User["status"]
-  page?: number
+  /** Page number (buildParams turns it into page_number). */
+  number?: number
   size?: number
 }
 
@@ -50,7 +51,7 @@ export type UserChanges = Partial<Omit<User, "id">>
 **`users/constants.ts`**
 
 ```ts
-export const DEFAULT_PAGE = { page: 1, size: 25 }
+export const DEFAULT_PAGE = { number: 1, size: 25 }
 ```
 
 **`request.ts`**
