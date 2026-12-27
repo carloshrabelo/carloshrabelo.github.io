@@ -48,11 +48,11 @@ import { expect, it } from "vitest"
 
 import { renderWithProviders, testQueryClient } from "./renderWithProviders"
 import { UserPage } from "./UserPage"
-import { endpoints } from "./users/endpoints"
+import { usersKeys } from "./users/keys"
 
 it("shows a user from the cache without calling the API", () => {
   const queryClient = testQueryClient()
-  queryClient.setQueryData([endpoints.users.detail("1")], {
+  queryClient.setQueryData(usersKeys.detail("1"), {
     id: "1",
     name: "Ana",
     email: "ana@example.com",

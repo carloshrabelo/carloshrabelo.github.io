@@ -2,15 +2,15 @@
 section: tanstack
 order: 5
 title:
-  pt: "usePostUser e usePatchUser"
-  en: "usePostUser and usePatchUser"
+  pt: "useCreateUser e useUpdateUser"
+  en: "useCreateUser and useUpdateUser"
 about:
-  pt: "As mutações aceitam as opções do useMutation (menos o mutationFn) e compõem os callbacks: primeiro a lógica de cache do hook, depois a de quem chamou. Assim usePatchUser(id, { onSuccess: closeModal }) funciona sem desligar a atualização otimista. A URL vem do mesmo objeto endpoints das buscas."
-  en: "The mutations accept useMutation's options (minus mutationFn) and compose the callbacks: the hook's cache logic first, then the caller's. So usePatchUser(id, { onSuccess: closeModal }) works without turning off the optimistic update. The URL comes from the same endpoints object as the queries."
+  pt: "O verbo diz a ação, não o método HTTP: Create é POST, Update é PATCH. O options é espalhado antes da configuração do hook, então mutationFn e o cache não podem ser sobrescritos, e os callbacks de quem chama rodam depois dos do hook. Os hooks não mostram avisos: quem chama decide o que o usuário vê."
+  en: "The verb names the action, not the HTTP method: Create is POST, Update is PATCH. options is spread before the hook's config, so mutationFn and the cache can't be overridden, and the caller's callbacks run after the hook's. The hooks show no notifications: the caller decides what the user sees."
 tags: [TanStack Query, TypeScript]
 ---
 
-**`users/usePostUser.ts`**
+**`users/useCreateUser.ts`**
 
 ```ts
 import {
@@ -20,33 +20,39 @@ import {
 } from "@tanstack/react-query"
 
 import { request } from "../request"
-import { endpoints } from "./endpoints"
-import type { User } from "./types"
+import { usersEndpoints } from "./endpoints"
+import { usersKeys } from "./keys"
+import type { CreateUserRequest, User } from "./types"
 
-type NewUser = Pick<User, "name" | "email">
-type Options = Omit<UseMutationOptions<User, Error, NewUser>, "mutationFn">
+type Options = Omit<
+  UseMutationOptions<User, Error, CreateUserRequest>,
+  "mutationFn"
+>
 
-export const usePostUser = ({ onSuccess, ...options }: Options = {}) => {
+export const useCreateUser = ({ onSuccess, ...options }: Options = {}) => {
   const queryClient = useQueryClient()
   return useMutation({
+    ...options,
     mutationFn: (input) =>
-      request<User>(endpoints.users.list, {
+      request<User>(usersEndpoints.list, {
         method: "POST",
         body: JSON.stringify(input),
       }),
     onSuccess: async (user, ...rest) => {
       // The details page opens without another request…
-      queryClient.setQueryData([endpoints.users.detail(user.id)], user)
-      // …and every list refetches, since the new user changes totals and order.
-      await queryClient.invalidateQueries({ queryKey: [endpoints.users.list] })
+      queryClient.setQueryData(usersKeys.detail(user.id), user)
+      // …and both list branches refetch, since totals and order changed.
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: usersKeys.lists() }),
+        queryClient.invalidateQueries({ queryKey: usersKeys.infinite() }),
+      ])
       await onSuccess?.(user, ...rest)
     },
-    ...options,
   })
 }
 ```
 
-**`users/usePatchUser.ts`**
+**`users/useUpdateUser.ts`**
 
 ```ts
 import {
@@ -56,46 +62,72 @@ import {
 } from "@tanstack/react-query"
 
 import { request } from "../request"
-import { endpoints } from "./endpoints"
-import type { User, UserChanges } from "./types"
-import { useUsersCache } from "./useUsersCache"
+import { usersEndpoints } from "./endpoints"
+import { usersKeys } from "./keys"
+import type { UpdateUserRequest, User } from "./types"
+import { useCacheUsers } from "./useCacheUsers"
 
 type Options = Omit<
-  UseMutationOptions<User, Error, UserChanges, User | undefined>,
+  UseMutationOptions<User, Error, UpdateUserRequest, User | undefined>,
   "mutationFn"
 >
 
-export const usePatchUser = (
+export const useUpdateUser = (
   id: string,
   { onMutate, onError, onSettled, ...options }: Options = {}
 ) => {
   const queryClient = useQueryClient()
-  const { updateUser, syncLists } = useUsersCache()
-  const queryKey = [endpoints.users.detail(id)]
+  const { updateUser, syncLists } = useCacheUsers()
 
   return useMutation({
+    ...options,
     mutationFn: (changes) =>
-      request<User>(endpoints.users.detail(id), {
+      request<User>(usersEndpoints.detail(id), {
         method: "PATCH",
         body: JSON.stringify(changes),
       }),
     onMutate: async (changes, context) => {
       // A request in flight would overwrite the optimistic value.
-      await queryClient.cancelQueries({ queryKey })
-      const previous = queryClient.getQueryData<User>(queryKey)
+      await queryClient.cancelQueries({ queryKey: usersKeys.detail(id) })
+      const previous = queryClient.getQueryData<User>(usersKeys.detail(id))
       updateUser({ id, ...changes })
       await onMutate?.(changes, context)
       return previous
     },
     onError: (error, changes, previous, context) => {
-      queryClient.setQueryData(queryKey, previous)
+      queryClient.setQueryData(usersKeys.detail(id), previous)
       onError?.(error, changes, previous, context)
     },
     onSettled: (user, error, changes, previous, context) => {
       if (user) syncLists([user])
       onSettled?.(user, error, changes, previous, context)
     },
-    ...options,
   })
+}
+```
+
+**`users/UserForm.tsx`**
+
+```tsx
+import { useUpdateUser } from "./useUpdateUser"
+
+// The caller owns what the user sees: the hook raises no notification.
+export function UserForm({ id, onSaved }: { id: string; onSaved: () => void }) {
+  const update = useUpdateUser(id, {
+    onSuccess: onSaved,
+    onError: () => alert("Could not save the user."),
+  })
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault()
+        const name = new FormData(event.currentTarget).get("name")
+        update.mutate({ name: String(name) })
+      }}
+    >
+      <input name="name" />
+      <button disabled={update.isPending}>Save</button>
+    </form>
+  )
 }
 ```

@@ -55,17 +55,17 @@ import { http, HttpResponse } from "msw"
 import { vi } from "vitest"
 
 import { server } from "./setupTests"
-import { endpoints } from "./users/endpoints"
+import { usersEndpoints } from "./users/endpoints"
 
-// Stub a hook: components that call useGetUsers get this result.
+// Stub a hook: components that call useGetUserList get this result.
 // vi.mock is hoisted, so it runs before the component imports the hook.
-vi.mock("./users/useGetUsers", () => ({
-  useGetUsers: vi.fn(() => ({ isSuccess: true, data: [] })),
+vi.mock("./users/useGetUserList", () => ({
+  useGetUserList: vi.fn(() => ({ isSuccess: true, data: [] })),
 }))
 
 // Or keep the hook and make the API fail, only in this test file.
 server.use(
-  http.get(endpoints.users.list, () => new HttpResponse(null, { status: 500 }))
+  http.get(usersEndpoints.list, () => new HttpResponse(null, { status: 500 }))
 )
 ```
 

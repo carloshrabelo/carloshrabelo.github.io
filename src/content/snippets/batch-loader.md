@@ -37,8 +37,8 @@ export const createBatchLoader = <K, V, C = K>({
 ```ts
 import buildUrl from "../buildUrl"
 import { request } from "../request"
-import { endpoints } from "./endpoints"
-import type { Page, User } from "./types"
+import { usersEndpoints } from "./endpoints"
+import type { User, UserPage } from "./types"
 
 export const MAX_IDS = 50 // the backend rejects longer id lists
 
@@ -49,8 +49,8 @@ export async function loadUsers(
   const valid = ids.filter((id) => id.trim())
   if (!valid.length) return ids.map(() => null)
 
-  const { items } = await request<Page<User>>(
-    buildUrl(endpoints.users.list, {
+  const { items } = await request<UserPage>(
+    buildUrl(usersEndpoints.list, {
       ids: valid.join(","),
       page_size: valid.length,
     })

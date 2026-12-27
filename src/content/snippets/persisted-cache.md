@@ -17,7 +17,7 @@ import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persist
 import { QueryClient } from "@tanstack/react-query"
 import type { PersistQueryClientOptions } from "@tanstack/react-query-persist-client"
 
-import { endpoints } from "./users/endpoints"
+import { usersKeys } from "./users/keys"
 
 const MAX_AGE = 24 * 60 * 60_000 // 1 day
 
@@ -52,7 +52,8 @@ export const persistOptions: Omit<PersistQueryClientOptions, "queryClient"> = {
   buster: "v1",
   dehydrateOptions: {
     shouldDehydrateQuery: (query) =>
-      query.queryKey[0] === "users" && query.state.status === "success",
+      query.queryKey[0] === usersKeys.all[0] &&
+      query.state.status === "success",
   },
 }
 ```

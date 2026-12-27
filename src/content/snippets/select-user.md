@@ -30,21 +30,21 @@ export const userQueryLoader = createBatchLoader<string, User | null>({
 ```ts
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 
-import { endpoints } from "./endpoints"
-import type { Page, User } from "./types"
+import { usersKeys } from "./keys"
+import type { User, UserPage } from "./types"
 import { userQueryLoader } from "./userQueryLoader"
 
 /** Read-only: no loading or error to handle, just the user once known. */
 export const useSelectUser = (id: string) => {
   const queryClient = useQueryClient()
   return useQuery({
-    queryKey: [endpoints.users.detail(id)],
+    queryKey: usersKeys.detail(id),
     queryFn: () => userQueryLoader.load(id),
     initialData: () =>
       queryClient
-        .getQueriesData<Page<User>>({ queryKey: [endpoints.users.list] })
-        .flatMap(([, page]) => (page && "items" in page ? page.items : []))
-        .find((user) => user.id === id),
+        .getQueriesData<UserPage>({ queryKey: usersKeys.lists() })
+        .flatMap(([, page]) => page?.items ?? [])
+        .find((user: User) => user.id === id),
     staleTime: 10 * 60_000,
     enabled: Boolean(id),
   }).data
