@@ -1,0 +1,25 @@
+company: "ília digital"
+role:
+  pt: "Desenvolvedor Web"
+  en: "Web Developer Analyst"
+start: "2017-01"
+end: "2018-06"
+description:
+  pt:
+    - "Desenvolvimento de sistemas em SPA com Angular / Vue para clientes do exterior."
+  en:
+    - "Development of SPA systems with Angular / Vue for customers from abroad."
+technologies:
+  - "Bootstrap"
+  - "SASS"
+  - "LESS"
+  - "JavaScript"
+  - "Vue"
+  - "AngularJs"
+  - "Webpack"
+  - "NodeJS"
+  - "SPA"
+  - "Git"
+  - "bitbucket"
+  - "Jira"
+  - "Agile"

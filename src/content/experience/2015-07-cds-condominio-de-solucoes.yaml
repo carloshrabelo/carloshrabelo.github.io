@@ -1,0 +1,25 @@
+company: "CDS - Condomínio de Soluções"
+role:
+  pt: "Desenvolvedor Web/GIS"
+  en: "Web Developer / GIS Analyst"
+start: "2015-07"
+end: "2016-12"
+description:
+  pt:
+    - "Desenvolvimento de soluções Web GIS integradas aos sistemas de visualização de dados."
+    - "Customizações de sistemas para melhor adequar a identidade visual e garantir melhor experiência ao usuário."
+  en:
+    - "Development of Web GIS (Geographic Information System) solutions integrated with data visualization tools such as PowerBI and making systems customizations to better adapt the visual identity according to the business necessities providing a better user experience."
+technologies:
+  - "Bootstrap"
+  - "OpenLayers 3"
+  - "ArcGis JS"
+  - "JavaScript"
+  - "Jquery"
+  - "Webpack"
+  - "GRUNT"
+  - "GULP"
+  - "SPA"
+  - "Git"
+  - "Jira"
+  - "Agile"

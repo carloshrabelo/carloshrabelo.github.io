@@ -1,0 +1,32 @@
+company: "Gamifica"
+role:
+  pt: "Engenheiro Full Stack"
+  en: "Full Stack Engineer"
+start: "2020-09"
+end: "2021-04"
+description:
+  pt:
+    - "Incorporação de melhores práticas como revisão de código e testes."
+    - "Refatoração de plataforma para garantir consistência visual."
+    - "Ajustes de arquitetura para otimizar o desempenho e a qualidade da plataforma."
+  en:
+    - "Incorporation of best practices such as code review and testing."
+    - "Platform refactoring to ensure visual consistency."
+    - "Architectural tweaks to optimize platform performance and quality."
+technologies:
+  - "Styled Components"
+  - "JavaScript"
+  - "TypeScript"
+  - "React"
+  - "NextJs"
+  - "Redux"
+  - "Jest"
+  - "NodeJS"
+  - "AWS"
+  - "serverless"
+  - "DynamoDB"
+  - "Dynamoose"
+  - "Git"
+  - "GitHub"
+  - "Jira"
+  - "Agile"

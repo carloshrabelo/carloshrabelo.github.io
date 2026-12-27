@@ -1,0 +1,50 @@
+---
+import Badge from "./Badge.astro"
+import Period from "./Period.astro"
+import type { Lang } from "../i18n/ui"
+import { renderInlineMarkdown } from "../lib/inline-markdown"
+
+interface Props {
+  lang: Lang
+  title?: string
+  company?: string
+  period?: { start: string; end?: string | null }
+  about?: string
+  description?: string[]
+  technologies?: string[]
+}
+
+const {
+  lang,
+  title,
+  company,
+  period,
+  about,
+  description = [],
+  technologies = [],
+} = Astro.props
+---
+
+<div class="entry">
+  {title && <h3>{title}</h3>}
+  {company && <strong>{company}</strong>}
+  {period && <Period lang={lang} {...period} />}
+  {about && <div>{about}</div>}
+  {description.length > 0 && (
+    <ul class="description">
+      {description.map((item) => (
+        <li set:html={renderInlineMarkdown(item)} />
+      ))}
+    </ul>
+  )}
+  {technologies.map((tech) => (
+    <Badge>{tech}</Badge>
+  ))}
+</div>
+
+<style>
+  .description {
+    margin-bottom: 0.25rem;
+    margin-top: 0.25rem;
+  }
+</style>

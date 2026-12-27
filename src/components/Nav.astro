@@ -1,0 +1,88 @@
+---
+import Icon from "./Icon.astro"
+import { languages, type Lang } from "../i18n/ui"
+import { useTranslations } from "../i18n/utils"
+
+interface Props {
+  lang: Lang
+}
+
+const { lang } = Astro.props
+const t = useTranslations(lang)
+---
+
+<nav class="nav" aria-label={t("nav.label")}>
+  <ul>
+    <li>
+      <a href={languages[lang].path} aria-current="page">
+        <Icon name="fileText" />
+        {t("curriculum")}
+      </a>
+    </li>
+  </ul>
+</nav>
+
+<style>
+  .nav {
+    background: var(--nav-bg);
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+  }
+  @media (min-width: 1170px) {
+    .nav {
+      top: var(--topbar-height);
+      left: var(--aside-width);
+      width: var(--nav-width);
+      height: 100%;
+    }
+  }
+  @media print {
+    .nav {
+      display: none;
+    }
+  }
+
+  .nav ul {
+    margin: 0;
+    padding: 0;
+  }
+  .nav li {
+    padding: 0;
+  }
+  @media (max-width: 1170px) {
+    .nav ul {
+      display: flex;
+      justify-content: space-around;
+      font-size: 12px;
+    }
+  }
+
+  .nav ul a {
+    text-align: center;
+    color: var(--nav-color);
+    text-decoration: none;
+    display: block;
+    padding: 0.5rem 0;
+  }
+  .nav ul a:hover {
+    color: var(--nav-color-hover);
+  }
+  @media (min-width: 1170px) {
+    .nav ul a {
+      padding: 1rem 0;
+    }
+  }
+
+  .nav ul :global(svg) {
+    font-size: 2rem;
+    display: block;
+    margin: 0 auto;
+  }
+  @media (max-width: 1170px) {
+    .nav ul :global(svg) {
+      font-size: 20px;
+      margin-bottom: 2px;
+    }
+  }
+</style>

@@ -1,0 +1,43 @@
+---
+import Icon from "./Icon.astro"
+import type { Lang } from "../i18n/ui"
+import { formatPeriod } from "../i18n/utils"
+
+interface Props {
+  lang: Lang
+  start: string
+  /** undefined = ongoing ("atual"), null = single date, string = end date */
+  end?: string | null
+  /** Show only the year. */
+  short?: boolean
+}
+
+const { lang, start, end, short = false } = Astro.props
+const text = formatPeriod({ start, end }, lang, short)
+---
+
+<span class="period">
+  <span>{text} </span>
+  <Icon name="calendar" class="period-icon" />
+</span>
+
+<style>
+  .period {
+    float: right;
+    height: 0.9rem;
+    text-transform: capitalize;
+  }
+  .period :global(.period-icon) {
+    color: var(--color-primary);
+  }
+  @media (max-width: 450px) {
+    .period {
+      float: none;
+      display: flex;
+    }
+    .period > span {
+      margin-left: 0.5rem;
+      order: 2;
+    }
+  }
+</style>

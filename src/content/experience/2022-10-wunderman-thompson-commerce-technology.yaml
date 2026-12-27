@@ -1,0 +1,22 @@
+company: "Wunderman Thompson Commerce & Technology"
+role:
+  pt: "Engenheiro Front-End"
+  en: "Front-end engineer"
+start: "2022-10"
+description:
+  pt:
+    - "Manutenção e evolução de sistemas legados."
+  en:
+    - "Maintenance and evolution of legacy systems."
+technologies:
+  - "SASS"
+  - "JavaScript"
+  - "JQuery"
+  - "Handlebars"
+  - "Bootstrap"
+  - "Vanilla JS"
+  - "Jest"
+  - "NodeJS"
+  - "Git"
+  - "Jira"
+  - "Agile"

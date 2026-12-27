@@ -1,0 +1,23 @@
+company: "PagSeguro"
+role:
+  pt: "Engenheiro Front-End"
+  en: "Front-end engineer"
+start: "2018-07"
+end: "2020-04"
+description:
+  pt:
+    - "Desenvolvimento focado em entrega contínua numa das Plataformas de Atendimento PagSeguro ADA, utilizada como base pelos atendentes no auxílio aos clientes."
+    - "Desenvolvimento colaborativo da biblioteca de componentes visuais da Pagseguro."
+  en:
+    - "Development focused on continuous delivery (CI/CD) on one of the Service Platforms (ADA) used by the attendants in assisting customers with a better user experience"
+    - "Made collaborative development of Pagseguro's library of visual components."
+technologies:
+  - "SASS"
+  - "CSS Modules"
+  - "JavaScript"
+  - "React"
+  - "Redux"
+  - "NodeJS"
+  - "Git"
+  - "Jira"
+  - "Agile"

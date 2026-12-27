@@ -1,0 +1,25 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro"
+import { getLangFromUrl, useTranslations } from "../i18n/utils"
+import { languages } from "../i18n/ui"
+
+const lang = getLangFromUrl(Astro.url)
+const t = useTranslations(lang)
+---
+
+<BaseLayout lang={lang} title="404" noindex>
+  <div class="not-found">
+    <h1>404 — {t("notFound.title")}</h1>
+    <p>{t("notFound.text")}</p>
+    <p>
+      <a href={languages[lang].path}>{t("notFound.back")}</a>
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .not-found {
+    padding: 2rem 1rem;
+    text-align: center;
+  }
+</style>

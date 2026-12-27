@@ -1,0 +1,95 @@
+---
+import { getImage } from "astro:assets"
+import enFlag from "../assets/en.png"
+import brFlag from "../assets/br.png"
+import { languages, type Lang } from "../i18n/ui"
+import { useTranslations } from "../i18n/utils"
+
+interface Props {
+  lang: Lang
+}
+
+const { lang } = Astro.props
+const t = useTranslations(lang)
+
+const options = [
+  {
+    code: "en",
+    flag: await getImage({ src: enFlag, width: 68, format: "png" }),
+  },
+  {
+    code: "pt-br",
+    flag: await getImage({ src: brFlag, width: 68, format: "png" }),
+  },
+] as const
+---
+
+<div>
+  {options.map(({ code, flag }) => {
+    const active = code === lang
+    return (
+      <a
+        class:list={["lang", { active }]}
+        href={languages[code].path}
+        hreflang={languages[code].htmlLang}
+        lang={languages[code].htmlLang}
+        aria-current={active ? "page" : undefined}
+        data-lang-choice={code}
+      >
+        <img
+          src={flag.src}
+          width="34"
+          height="21"
+          alt={
+            active
+              ? languages[code].label
+              : `${t("lang.switch")} ${languages[code].label}`
+          }
+        />
+      </a>
+    )
+  })}
+</div>
+
+<script>
+  // Remember an explicit choice so the auto-detection in BaseLayout respects it.
+  document
+    .querySelectorAll<HTMLAnchorElement>("[data-lang-choice]")
+    .forEach((link) => {
+      link.addEventListener("click", () => {
+        try {
+          localStorage.setItem("lang", link.dataset.langChoice!)
+        } catch {
+          /* storage unavailable */
+        }
+      })
+    })
+</script>
+
+<style>
+  .lang {
+    padding: 0 0.5rem;
+    text-decoration: none;
+    cursor: pointer;
+    opacity: 0.5;
+    width: 50px;
+    position: relative;
+    display: inline-block;
+  }
+  .lang.active,
+  .lang:hover,
+  .lang:focus-visible {
+    opacity: 1;
+  }
+  .lang img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 8 / 5;
+    object-fit: cover;
+  }
+  .lang:hover img {
+    box-shadow: 3px 3px 3px #ccc;
+    border-radius: 10%;
+  }
+</style>

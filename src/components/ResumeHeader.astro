@@ -1,0 +1,100 @@
+---
+import Icon from "./Icon.astro"
+import { githubUrl, linkedinUrl, profile, whatsappUrl } from "../data/profile"
+
+const contacts = [
+  {
+    icon: "phone",
+    href: whatsappUrl,
+    text: profile.phoneLabel,
+    label: "WhatsApp",
+    external: true,
+  },
+  {
+    icon: "at",
+    href: `mailto:${profile.email}`,
+    text: profile.email,
+    label: "E-mail",
+    external: false,
+  },
+  {
+    icon: "github",
+    href: githubUrl,
+    text: profile.github,
+    label: "GitHub",
+    external: true,
+  },
+  {
+    icon: "linkedin",
+    href: linkedinUrl,
+    text: profile.linkedin,
+    label: "LinkedIn",
+    external: true,
+  },
+] as const
+---
+
+<div class="header">
+  <h1 class="fullname">{profile.name}</h1>
+  <div class="contacts">
+    {contacts.map(({ icon, href, text, label, external }) => (
+      <div class="contact">
+        <a
+          class="link"
+          href={href}
+          target={external ? "_blank" : undefined}
+          rel={external ? "noopener noreferrer" : undefined}
+        >
+          <Icon name={icon} label={label} /> {text}
+        </a>
+      </div>
+    ))}
+  </div>
+</div>
+
+<style>
+  .header {
+    padding: 1rem;
+    border-bottom: 1px dashed var(--color-divider);
+  }
+  .header :global(svg) {
+    fill: var(--color-primary);
+  }
+  @media print {
+    .header h1 {
+      margin: 0.5rem 0;
+    }
+  }
+
+  .fullname {
+    text-align: center;
+    font-size: 2em;
+  }
+
+  .contacts > div {
+    margin: 0.25rem 0;
+  }
+  @media (min-width: 768px) {
+    .contacts {
+      display: flex;
+    }
+  }
+  @media print {
+    .contacts {
+      display: flex;
+    }
+  }
+
+  .contact {
+    display: flex;
+    flex: 1;
+  }
+
+  .link {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+  .link:hover {
+    color: var(--color-primary);
+  }
+</style>

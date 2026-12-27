@@ -1,4 +1,7 @@
-.cache
-package.json
+dist
+.astro
+node_modules
 package-lock.json
-public
+playwright-report
+test-results
+tests/visual/**/*-snapshots

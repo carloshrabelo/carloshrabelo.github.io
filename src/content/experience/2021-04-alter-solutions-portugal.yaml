@@ -1,0 +1,24 @@
+company: "Alter Solutions Portugal"
+role:
+  pt: "Engenheiro Front-End"
+  en: "Front-end engineer"
+start: "2021-04"
+end: "2022-10"
+description:
+  pt:
+    - "Manutenção e evolução do Backoffice para gestão de dados e dispositivos dos Quiosques interativos."
+  en:
+    - "Backoffice maintenance and evolution for data management and interactive kiosks devices."
+technologies:
+  - "CSS Modules"
+  - "JavaScript"
+  - "TypeScript"
+  - "React"
+  - "NextJs"
+  - "Jest"
+  - "NodeJS"
+  - "NestJs"
+  - "GraphQL"
+  - "Git"
+  - "Jira"
+  - "Agile"
