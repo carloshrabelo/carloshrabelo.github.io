@@ -19,6 +19,8 @@ export default defineConfig({
   integrations: [
     // Keep the file names in sync with `cvPdf` in src/data/profile.ts.
     cvPdf({
+      // Only in the PDF: the site's HTML never contains the number.
+      phone: { href: "tel:+351934905492", text: "+351 934 905 492" },
       pages: [
         { path: "/", file: "carlos-henrique-rabelo-cv-en.pdf" },
         { path: "/pt/", file: "carlos-henrique-rabelo-cv-pt.pdf" },

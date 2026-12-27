@@ -52,6 +52,15 @@ const contacts = [
         </a>
       </div>
     ))}
+    {/* Phone: PDF only. The number is not in the HTML; the PDF printer
+         (integrations/cv-pdf.mjs) fills this template in. */}
+    <template data-print-phone>
+      <div class="contact">
+        <a class="link" href="">
+          <Icon name="phone" label={t("phone")} /> <span data-text></span>
+        </a>
+      </div>
+    </template>
   </div>
   <!-- The sidebar bio is not printed: the PDF gets a short summary instead. -->
   <p class="summary">{t("cv.summary")}</p>
@@ -165,5 +174,46 @@ const contacts = [
   }
   .link:hover {
     color: var(--color-primary-text);
+  }
+
+  /* PDF: name and headline on the left, contacts stacked on the right, the
+     summary across the full width below. */
+  @media print {
+    .header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      column-gap: 2rem;
+      align-items: end;
+      padding: 0.25rem 1rem 0.6rem;
+    }
+    .fullname {
+      grid-column: 1;
+      grid-row: 1;
+      text-align: left;
+    }
+    .headline {
+      grid-column: 1;
+      grid-row: 2;
+      justify-content: flex-start;
+      margin: 0;
+    }
+    .contacts {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      row-gap: 0.1rem;
+    }
+    .contact {
+      flex: none;
+    }
+    .summary {
+      grid-column: 1 / -1;
+      grid-row: 3;
+      max-width: none;
+      margin: 0.5rem 0 0;
+      text-align: left;
+    }
   }
 </style>

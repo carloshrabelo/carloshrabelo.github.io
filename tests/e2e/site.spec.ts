@@ -167,17 +167,21 @@ test.describe("content and i18n", () => {
       expect(response.ok()).toBe(true)
       expect(response.headers()["content-type"]).toContain("pdf")
       // Chromium stores the page <title> as the PDF title: check the language.
-      const english = (await response.body()).includes("(Curriculum |")
+      const body = await response.body()
+      const english = body.includes("(Curriculum |")
       expect(english).toBe(pdf.endsWith("-en.pdf"))
+      // The phone number is in the PDF only (see integrations/cv-pdf.mjs).
+      expect(body.includes("tel:+351934905492")).toBe(true)
     }
   })
 
-  test("no phone number is published", async ({ page }) => {
+  test("no phone number is published on the site", async ({ page }) => {
     for (const path of ["/", "/pt/"]) {
       await page.goto(path)
       await expect(
         page.locator('a[href*="whatsapp"], a[href^="tel:"], a[href^="skype:"]')
       ).toHaveCount(0)
+      expect(await page.content()).not.toContain("934")
     }
   })
 

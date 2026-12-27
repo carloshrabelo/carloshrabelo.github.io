@@ -19,7 +19,7 @@ export const ui = {
     "about.desc":
       "Engenheiro Front-End com mais de 10 anos de experiência criando interfaces web com React e TypeScript, com foco em design systems, qualidade de código e performance. Zoukeiro nas horas vagas: assim como a dança, codificação também é uma forma de arte.",
     "cv.summary":
-      "Engenheiro Front-End com mais de 10 anos de experiência em React e TypeScript, com foco em design systems, qualidade de código e performance. Baseado em Lisboa.",
+      "Mais de 10 anos criando interfaces web com React e TypeScript, com foco em design systems, qualidade de código e performance.",
     curriculum: "Currículo",
     contacts: "contatos",
     present: "atual",
@@ -28,6 +28,7 @@ export const ui = {
     knowledges: "Competências",
     "earlier experience": "Experiência anterior",
     "theme.toggle": "Alternar tema claro/escuro",
+    phone: "Telefone",
     via: "pela",
     headline: "Engenheiro Front-End",
     location: "Lisboa, Portugal",
@@ -58,7 +59,7 @@ export const ui = {
     "about.desc":
       "Front-End Engineer with 10+ years of experience building web interfaces with React and TypeScript, focused on design systems, code quality and performance. Zoukeiro in his spare time: like dance, coding is also an art form.",
     "cv.summary":
-      "Front-End Engineer with 10+ years of experience in React and TypeScript, focused on design systems, code quality and performance. Based in Lisbon.",
+      "10+ years building web interfaces with React and TypeScript, focused on design systems, code quality and performance.",
     curriculum: "Curriculum",
     contacts: "contacts",
     present: "present",
@@ -67,6 +68,7 @@ export const ui = {
     knowledges: "Skills",
     "earlier experience": "Earlier experience",
     "theme.toggle": "Toggle light/dark theme",
+    phone: "Phone",
     via: "via",
     headline: "Front-End Engineer",
     location: "Lisbon, Portugal",
