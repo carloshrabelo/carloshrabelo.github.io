@@ -1,9 +1,9 @@
 ---
 section: tanstack
-order: 7
+order: 3
 title:
-  pt: "Lista infinita com cursor"
-  en: "Infinite list with a cursor"
+  pt: "useInfiniteUserList"
+  en: "useInfiniteUserList"
 about:
   pt: "Lista de usuários que carrega mais ao rolar, com cursor vindo da API. A chave tem um ramo próprio (usersKeys.infinite): o useInfiniteQuery guarda InfiniteData e o useQuery guarda a página, e dividir a mesma chave faz um sobrescrever o formato do outro. O options omite o que o hook controla, inclusive initialPageParam, getNextPageParam e select; o select junta as páginas e tira repetidos."
   en: "A user list that loads more on scroll, with a cursor from the API. The key has its own branch (usersKeys.infinite): useInfiniteQuery stores InfiniteData and useQuery stores the page, and sharing a key makes one overwrite the other's shape. options omits what the hook owns, including initialPageParam, getNextPageParam and select; select joins the pages and removes duplicates."

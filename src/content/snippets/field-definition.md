@@ -1,9 +1,9 @@
 ---
 section: utils
-order: 4
+order: 5
 title:
-  pt: "Campos declarativos com caminhos tipados"
-  en: "Declarative fields with typed paths"
+  pt: "FieldDefinition e useFieldResolver"
+  en: "FieldDefinition and useFieldResolver"
 about:
   pt: 'Descreve uma tela de detalhes como dados: cada FieldDefinition diz onde está o valor (value, um caminho como "profile.name" conferido pelo TypeScript), o rótulo (uma chave de tradução ou uma função), quando aparece (visible), o padrão (defaultValue) e a formatação (transform). createFieldResolver é uma função pura; useFieldResolver junta a tradução e memoriza. undefined some sempre, e null e "" somem por padrão (exclude).'
   en: 'Describes a details screen as data: each FieldDefinition says where its value is (value, a path like "profile.name" checked by TypeScript), its label (a translation key or a function), when it shows (visible), its default (defaultValue) and its formatting (transform). createFieldResolver is a pure function; useFieldResolver adds translation and memoizes. undefined always drops out, and null and "" do by default (exclude).'

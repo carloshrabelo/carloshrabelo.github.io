@@ -1,6 +1,6 @@
 ---
 section: tanstack
-order: 5
+order: 6
 title:
   pt: "useCreateUser e useUpdateUser"
   en: "useCreateUser and useUpdateUser"

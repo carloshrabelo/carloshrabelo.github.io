@@ -1,28 +1,28 @@
 ---
 section: tests
-order: 3
+order: 4
 title:
   pt: "createRenderApp"
   en: "createRenderApp"
 about:
   pt: 'Renderiza uma tela como no app: dentro dos providers e de um roteador de verdade (createMemoryRouter), com loader, action, errorElement e rotas aninhadas. Sem opções, a tela fica em "/"; com currentRoute.path, a URL inicial vira esse caminho; com routes, a configuração inteira. É uma fábrica: cada pacote passa os próprios providers (tradução, flags) uma vez e todo teste usa o mesmo renderApp.'
-  en: 'Renders a screen as in the app: inside the providers and a real router (createMemoryRouter), with loader, action, errorElement and nested routes. With no options the screen sits at "/"; with currentRoute.path the initial URL becomes that path; with routes, the whole config. It''s a factory: each package passes its own providers (translation, flags) once and every test uses the same renderApp.'
+  en: 'Renders a screen as in the app: inside the providers and a real router (createMemoryRouter), with loader, action, errorElement and nested routes. With no options the screen sits at "/"; with currentRoute.path the initial URL becomes that path; with routes, the whole config. It''s a factory: it takes AllTheProviders once, and every test uses the same renderApp.'
 tags: [Testing Library, React Router, Vitest]
 ---
 
 **`createRenderApp.tsx`**
 
 ```tsx
-import { type QueryClient } from "@tanstack/react-query"
+import type { QueryClient } from "@tanstack/react-query"
 import { render, type RenderResult } from "@testing-library/react"
-import type { ComponentType, ReactElement, ReactNode } from "react"
+import type { ComponentType, ReactElement } from "react"
 import {
   createMemoryRouter,
   type RouteObject,
   RouterProvider,
 } from "react-router"
 
-export type ProvidersProps = { children: ReactNode; queryClient?: QueryClient }
+import type { AllTheProvidersProps } from "./testProviders"
 
 export type RenderAppOptions = {
   /** The whole route config; takes precedence over currentRoute. */
@@ -39,7 +39,7 @@ export type RenderAppOptions = {
 }
 
 export const createRenderApp =
-  (Providers: ComponentType<ProvidersProps>) =>
+  (Providers: ComponentType<AllTheProvidersProps>) =>
   (
     screen: ReactElement | null,
     { routes, currentRoute, routerOptions, queryClient }: RenderAppOptions = {}
@@ -66,26 +66,11 @@ export const createRenderApp =
 **`testUtils.tsx`**
 
 ```tsx
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { createRenderApp } from "./createRenderApp"
+import { AllTheProviders } from "./testProviders"
 
-import { createRenderApp, type ProvidersProps } from "./createRenderApp"
-
-const createTestQueryClient = () =>
-  new QueryClient({
-    defaultOptions: { queries: { retry: false, gcTime: Infinity } },
-  })
-
-// The package's own providers, written once.
-function Providers({
-  children,
-  queryClient = createTestQueryClient(),
-}: ProvidersProps) {
-  return (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  )
-}
-
-export const renderApp = createRenderApp(Providers)
+// The same providers as renderWithProviders and buildSetupHook.
+export const renderApp = createRenderApp(AllTheProviders)
 export * from "@testing-library/react"
 ```
 

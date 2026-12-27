@@ -70,7 +70,7 @@ return (
 )
 ```
 
-The full code, with tests, is in the [Declarative fields with typed paths](/snippets/#field-definition) snippet.
+The full code, with tests, is in the [FieldDefinition and useFieldResolver](/snippets/#field-definition) snippet.
 
 ## Why each piece exists
 

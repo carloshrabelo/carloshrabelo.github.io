@@ -1,9 +1,9 @@
 ---
 section: tanstack
-order: 3
+order: 4
 title:
-  pt: "Tabela paginada com filtros na URL"
-  en: "Paginated table with filters in the URL"
+  pt: "useUsersTable"
+  en: "useUsersTable"
 about:
   pt: "Página, tamanho e busca moram na URL: o link pode ser compartilhado, o voltar do navegador funciona e a chave do useGetUserList muda junto. Quem lê o roteador é este hook de tela, não o hook de API. Mudar um filtro volta para a página 1, e o keepPreviousData mantém a tabela na tela enquanto a próxima página carrega."
   en: "Page, size and search live in the URL: the link can be shared, the browser's back button works and useGetUserList's key changes with it. This screen hook reads the router, not the API hook. Changing a filter goes back to page 1, and keepPreviousData keeps the table on screen while the next page loads."

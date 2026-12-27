@@ -103,4 +103,4 @@ Batch loading compensa quando muitos componentes independentes pedem itens do me
 
 O resultado na tabela: de dezenas de requisições (ou uma enorme) para uma ou duas, só com quem aparece na tela, sem condições de corrida e sem mudar a forma como cada célula pede o seu dado.
 
-O loader não depende do TanStack Query: o snippet [createBatchLoader](/pt/snippets/#batch-loader) funciona sozinho, com cache, e o [useSelectUser](/pt/snippets/#select-user) reaproveita a mesma função de busca com o cache desligado.
+O loader não depende do TanStack Query: o [batch loader](/pt/snippets/#batch-loader) é só um `new DataLoader` com a função de lote, com cache, e o [useSelectUser](/pt/snippets/#select-user) reaproveita a mesma função de busca com o cache desligado.

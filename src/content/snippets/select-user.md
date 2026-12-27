@@ -1,25 +1,24 @@
 ---
 section: tanstack
-order: 6
+order: 7
 title:
   pt: "useSelectUser com batch loading"
   en: "useSelectUser with batch loading"
 about:
-  pt: "Para quem só precisa ler um usuário pelo id (um nome numa célula): procura primeiro nas listas já carregadas e, se não achar, busca pelo createBatchLoader (em Utilitários), que junta os ids pedidos no mesmo tick numa requisição só. Usa a mesma função loadUsers, mas com o cache do loader desligado, porque quem guarda os dados aqui é o TanStack Query."
-  en: "For components that only read a user by id (a name in a cell): it looks in the lists already loaded first and, if it isn't there, fetches through createBatchLoader (in Utilities), which joins the ids asked for in the same tick into one request. It uses the same loadUsers function, with the loader's cache off, since TanStack Query holds the data here."
+  pt: "Para quem só precisa ler um usuário pelo id (um nome numa célula): procura primeiro nas listas já carregadas e, se não achar, busca por um DataLoader, que junta os ids pedidos no mesmo tick numa requisição só. Usa a mesma função loadUsers do batch loader (em Utilitários), mas com o cache do loader desligado, porque quem guarda os dados aqui é o TanStack Query."
+  en: "For components that only read a user by id (a name in a cell): it looks in the lists already loaded first and, if it isn't there, fetches through a DataLoader, which joins the ids asked for in the same tick into one request. It uses the same loadUsers function as the batch loader (in Utilities), with the loader's cache off, since TanStack Query holds the data here."
 tags: [TanStack Query, Performance]
 ---
 
 **`users/userQueryLoader.ts`**
 
 ```ts
-import { createBatchLoader } from "../createBatchLoader"
+import DataLoader from "dataloader"
+
 import { loadUsers, MAX_IDS } from "./loadUsers"
-import type { User } from "./types"
 
 // Same batch function as userLoader, with the cache off: TanStack Query holds the data.
-export const userQueryLoader = createBatchLoader<string, User | null>({
-  batchFn: loadUsers,
+export const userQueryLoader = new DataLoader(loadUsers, {
   maxBatchSize: MAX_IDS,
   cache: false,
 })

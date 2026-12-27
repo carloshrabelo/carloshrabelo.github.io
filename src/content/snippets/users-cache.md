@@ -1,6 +1,6 @@
 ---
 section: tanstack
-order: 4
+order: 5
 title:
   pt: "useCacheUsers"
   en: "useCacheUsers"

@@ -70,7 +70,7 @@ return (
 )
 ```
 
-O código completo, com testes, está no snippet [Campos declarativos com caminhos tipados](/pt/snippets/#field-definition).
+O código completo, com testes, está no snippet [FieldDefinition e useFieldResolver](/pt/snippets/#field-definition).
 
 ## Por que cada peça existe
 

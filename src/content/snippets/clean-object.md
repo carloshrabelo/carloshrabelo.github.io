@@ -1,6 +1,6 @@
 ---
 section: utils
-order: 2
+order: 1
 title:
   pt: "cleanObject"
   en: "cleanObject"

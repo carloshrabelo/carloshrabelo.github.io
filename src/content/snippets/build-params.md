@@ -1,6 +1,6 @@
 ---
 section: utils
-order: 3
+order: 2
 title:
   pt: "buildParams"
   en: "buildParams"
