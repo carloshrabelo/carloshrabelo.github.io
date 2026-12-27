@@ -228,6 +228,108 @@ test.describe("content and i18n", () => {
     ).toBeVisible()
   })
 
+  test("a switch compares a block with its alternative version", async ({
+    page,
+  }) => {
+    for (const [path, scope] of [
+      ["/snippets/", "#field-definition"],
+      ["/blog/field-definitions/", ".prose"],
+    ]) {
+      await page.goto(path)
+      const root = page.locator(scope)
+      const toggle = root.getByRole("switch", { name: "useFieldResolver" })
+      const bar = root.locator(".compare-bar")
+      const original = bar.locator("+ *")
+      const alternative = bar.locator("+ * + *")
+      await expect(toggle).toHaveAttribute("aria-checked", "true")
+      await expect(original).toBeVisible()
+      await expect(original).toContainText("useFieldResolver(")
+      await expect(alternative).toBeHidden()
+      await toggle.click()
+      await expect(toggle).toHaveAttribute("aria-checked", "false")
+      await expect(original).toBeHidden()
+      await expect(alternative).toBeVisible()
+      await expect(alternative).toContainText("useTranslation(")
+    }
+  })
+
+  test("the hooks subsection opens in the links only while reading it", async ({
+    page,
+  }) => {
+    await page.goto("/snippets/")
+    const subsection = page.locator(".toc-subsection-item")
+    const hookLink = page.locator(".toc").getByRole("link", {
+      name: "useCacheUsers",
+    })
+    await expect(subsection).toHaveAttribute("data-expanded", "false")
+    await expect(hookLink).toBeHidden()
+    await page.locator(".toc").getByRole("link", { name: "Hooks" }).click()
+    await expect(subsection).toHaveAttribute("data-expanded", "true")
+    await hookLink.click()
+    await expect(hookLink).toHaveAttribute("aria-current", "true")
+    await expect(
+      page.getByRole("heading", { level: 4, name: "useCacheUsers" })
+    ).toBeVisible()
+    await page.locator("#vitest-setup").scrollIntoViewIfNeeded()
+    await expect(subsection).toHaveAttribute("data-expanded", "false")
+  })
+
+  test("snippets can be filtered by tag, and the filter is kept in the URL", async ({
+    page,
+  }) => {
+    await page.goto("/snippets/")
+    const filter = page.getByRole("group", { name: "Filter by tag" })
+    const total = await page.locator(".snippet").count()
+    await filter.getByRole("button", { name: "DataLoader" }).click()
+    await expect(page).toHaveURL("/snippets/?tag=DataLoader")
+    await expect(page.locator(".snippet:visible")).toHaveCount(1)
+    await expect(page.locator("#batch-loader")).toBeVisible()
+    // Sections left empty hide, here and in the links.
+    await expect(
+      page.getByRole("heading", { level: 2, name: "Tests" })
+    ).toBeHidden()
+    await page.reload()
+    await expect(page.locator(".snippet:visible")).toHaveCount(1)
+    await filter.getByRole("button", { name: "All" }).click()
+    await expect(page).toHaveURL("/snippets/")
+    await expect(page.locator(".snippet:visible")).toHaveCount(total)
+  })
+
+  test("posts and snippets link to each other", async ({ page }) => {
+    await page.goto("/blog/batch-loading/")
+    const related = page.getByRole("complementary", {
+      name: "Snippets from this post",
+    })
+    await expect(related.getByRole("link").first()).toBeVisible()
+    await page.goto("/snippets/")
+    await page
+      .locator("#batch-loader .posts-about")
+      .getByRole("link")
+      .first()
+      .click()
+    await expect(page).toHaveURL(/\/blog\/batch-loading\/$/)
+  })
+
+  test("each language has its own RSS feed, linked from the head", async ({
+    page,
+    request,
+  }) => {
+    for (const [path, feed] of [
+      ["/", "/rss.xml"],
+      ["/pt/", "/pt/rss.xml"],
+    ]) {
+      await page.goto(path)
+      await expect(
+        page.locator('link[rel="alternate"][type="application/rss+xml"]')
+      ).toHaveAttribute("href", feed)
+      const response = await request.get(feed)
+      expect(response.ok()).toBe(true)
+      const xml = await response.text()
+      expect(xml).toContain("<rss")
+      expect(xml).toContain("/blog/batch-loading/")
+    }
+  })
+
   test("blog lists posts and each post has its own page in both languages", async ({
     page,
   }) => {
@@ -371,6 +473,10 @@ test.describe("accessibility", () => {
     "/pt/blog/",
     "/blog/batch-loading/",
     "/pt/blog/batch-loading/",
+    "/blog/field-definitions/",
+    "/blog/component-api-conventions/",
+    "/pt/blog/select-controller-render/",
+    "/blog/test-utilities/",
   ]) {
     for (const width of [1440, 375]) {
       test(`${path} at ${width}px has no axe violations`, async ({ page }) => {
