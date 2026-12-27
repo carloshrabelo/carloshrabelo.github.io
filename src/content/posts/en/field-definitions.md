@@ -1,7 +1,7 @@
 ---
 title: "Details screens as data: FieldDefinition"
 description: "Why I describe a details screen's fields in a typed list instead of writing JSX per field, and how TypeScript-checked paths, empty-value rules and translation fit into it."
-date: 2026-12-27
+date: 2026-03-11
 tags: [TypeScript, React, Architecture]
 ---
 

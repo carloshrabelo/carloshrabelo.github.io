@@ -1,7 +1,7 @@
 ---
 title: "Chaves de query: o endpoint primeiro, os parâmetros depois"
 description: "Por que troquei chaves montadas com a URL inteira por [endpoint, params]: invalidar fica simples, o devtools fica legível e a mesma busca não vira duas entradas no cache."
-date: 2026-12-27
+date: 2025-07-30
 tags: [TanStack Query, TypeScript]
 ---
 

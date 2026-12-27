@@ -1,7 +1,7 @@
 ---
 title: "Query keys: the endpoint first, the parameters second"
 description: "Why I replaced keys built from the whole URL with [endpoint, params]: invalidation gets simple, devtools get readable and the same query no longer becomes two cache entries."
-date: 2026-12-27
+date: 2025-07-30
 tags: [TanStack Query, TypeScript]
 ---
 

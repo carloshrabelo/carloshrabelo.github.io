@@ -1,7 +1,7 @@
 ---
 title: "Patterns for an API with TanStack Query"
 description: "Mutation hooks that accept TanStack's options without losing their cache logic, helpers that update details and lists at once, and bulk edits that survive partial failures."
-date: 2026-12-27
+date: 2026-08-03
 tags: [TanStack Query, Architecture, TypeScript]
 ---
 

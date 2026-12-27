@@ -1,7 +1,7 @@
 ---
 title: "One folder per service for API calls"
 description: "How I organize a front end's API calls: one folder per service, endpoints as constants, types generated from OpenAPI and separate hooks for fetching and for reading the cache."
-date: 2026-12-27
+date: 2026-03-10
 tags: [TanStack Query, OpenAPI, Architecture]
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "Padrões para a API com TanStack Query"
 description: "Hooks de mutação que aceitam as opções do TanStack sem perder a lógica de cache, helpers que atualizam detalhe e listas de uma vez, e edição em massa que sobrevive a falhas parciais."
-date: 2026-12-27
+date: 2026-08-03
 tags: [TanStack Query, Arquitetura, TypeScript]
 ---
 

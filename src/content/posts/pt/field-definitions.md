@@ -1,7 +1,7 @@
 ---
 title: "Telas de detalhe como dados: FieldDefinition"
 description: "Por que descrevo os campos de uma tela de detalhes numa lista tipada, em vez de escrever um JSX por campo, e como os caminhos conferidos pelo TypeScript, as regras de vazio e a tradução cabem nisso."
-date: 2026-12-27
+date: 2026-03-11
 tags: [TypeScript, React, Arquitetura]
 ---
 

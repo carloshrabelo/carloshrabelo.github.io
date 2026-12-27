@@ -1,7 +1,7 @@
 ---
 title: "Combining requests with batch loading"
 description: "When many components each ask for one user, neither fetching everyone nor one request per id works well. A batch loader combines the requests made in the same moment into one."
-date: 2026-12-27
+date: 2025-07-28
 tags: [TanStack Query, DataLoader, Performance]
 ---
 

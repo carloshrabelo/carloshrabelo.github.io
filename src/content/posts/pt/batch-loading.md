@@ -1,7 +1,7 @@
 ---
 title: "Juntando requisições com batch loading"
 description: "Quando muitos componentes pedem um usuário cada, nem buscar todos nem uma requisição por id funcionam bem. Um batch loader junta os pedidos do mesmo instante numa requisição só."
-date: 2026-12-27
+date: 2025-07-28
 tags: [TanStack Query, DataLoader, Performance]
 ---
 

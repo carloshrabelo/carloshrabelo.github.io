@@ -1,7 +1,7 @@
 ---
 title: "Uma pasta por serviço para as chamadas de API"
 description: "Como organizo as chamadas de API de um front-end: uma pasta por serviço, endpoints em constantes, tipos gerados do OpenAPI e hooks separados para buscar e para ler o cache."
-date: 2026-12-27
+date: 2026-03-10
 tags: [TanStack Query, OpenAPI, Arquitetura]
 ---
 
