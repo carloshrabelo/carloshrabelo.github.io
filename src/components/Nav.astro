@@ -1,24 +1,37 @@
 ---
 import Icon from "./Icon.astro"
-import { languages, type Lang } from "../i18n/ui"
+import type { Lang } from "../i18n/ui"
 import { useTranslations } from "../i18n/utils"
+import { routes, type PageKey } from "../i18n/routes"
+import type { IconName } from "./icons"
 
 interface Props {
   lang: Lang
+  page: PageKey
 }
 
-const { lang } = Astro.props
+const { lang, page } = Astro.props
 const t = useTranslations(lang)
+
+const items: { page: PageKey; icon: IconName; label: string }[] = [
+  { page: "home", icon: "fileText", label: t("curriculum") },
+  { page: "projects", icon: "folder", label: t("personal projects.nav") },
+]
 ---
 
 <nav class="nav" aria-label={t("nav.label")}>
   <ul>
-    <li>
-      <a href={languages[lang].path} aria-current="page">
-        <Icon name="fileText" />
-        {t("curriculum")}
-      </a>
-    </li>
+    {items.map((item) => (
+      <li>
+        <a
+          href={routes[item.page][lang]}
+          aria-current={item.page === page ? "page" : undefined}
+        >
+          <Icon name={item.icon} />
+          {item.label}
+        </a>
+      </li>
+    ))}
   </ul>
 </nav>
 
@@ -49,6 +62,7 @@ const t = useTranslations(lang)
   }
   .nav li {
     padding: 0;
+    list-style: none;
   }
   @media (max-width: 1170px) {
     .nav ul {
@@ -59,14 +73,65 @@ const t = useTranslations(lang)
   }
 
   .nav ul a {
+    position: relative;
     text-align: center;
     color: var(--nav-color);
     text-decoration: none;
     display: block;
     padding: 0.5rem 0;
+    transition:
+      background-color 0.15s,
+      color 0.15s;
   }
   .nav ul a:hover {
     color: var(--nav-color-hover);
+    background: rgba(255, 255, 255, 0.07);
+  }
+  .nav ul a:focus-visible {
+    outline-offset: -3px;
+  }
+
+  /* Selected page: darker slab, brand-colored indicator and icon */
+  .nav ul a[aria-current="page"] {
+    color: var(--nav-color-hover);
+    font-weight: 700;
+    background: rgba(0, 0, 0, 0.22);
+  }
+  .nav ul a[aria-current="page"] :global(svg) {
+    color: var(--color-primary);
+  }
+  .nav ul a[aria-current="page"]::before {
+    content: "";
+    position: absolute;
+    background: var(--color-primary);
+    /* bottom bar on mobile: indicator on top edge */
+    top: 0;
+    left: 25%;
+    right: 25%;
+    height: 3px;
+    border-radius: 0 0 3px 3px;
+  }
+  @media (min-width: 1170px) {
+    .nav ul a[aria-current="page"]::before {
+      /* side bar on desktop: indicator on the left edge */
+      top: 0;
+      bottom: 0;
+      left: 0;
+      right: auto;
+      width: 4px;
+      height: auto;
+      border-radius: 0 3px 3px 0;
+    }
+  }
+  @media (max-width: 1170px) {
+    .nav ul li {
+      flex: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nav ul a {
+      transition: none;
+    }
   }
   @media (min-width: 1170px) {
     .nav ul a {

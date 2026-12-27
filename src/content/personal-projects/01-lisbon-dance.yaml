@@ -1,0 +1,20 @@
+order: 1
+title:
+  pt: "Lisbon Dance with Pas de Deux"
+url: "https://lisbondance.com/"
+repository: "https://github.com/carloshrabelo/lisbon-social-dances"
+about:
+  pt: "Agenda de práticas, bailes e eventos de dança social em Lisboa, em parceria com a Pas de Deux. PWA instalável com filtros por estilo, mapa, modo offline, tema escuro e versões em português e inglês."
+  en: "Calendar of social dance practices, parties and events in Lisbon, in partnership with Pas de Deux. An installable PWA with style filters, a map, offline support, dark theme and Portuguese and English versions."
+technologies:
+  - "React 19"
+  - "TypeScript"
+  - "Vite"
+  - "Tailwind CSS"
+  - "Zustand"
+  - "TanStack Query"
+  - "PWA"
+image: "../../assets/projects/lisbon-dance.png"
+imageAlt:
+  pt: "Lisbon Dance: lista de eventos do dia com filtros por estilo e mapa de Lisboa"
+  en: "Lisbon Dance: the day's event list with style filters and a map of Lisbon"

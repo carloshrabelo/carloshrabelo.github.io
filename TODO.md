@@ -13,7 +13,7 @@ Migração executada no branch `migration/astro` (ainda não publicada).
 (`/` e `/en/`) com HTML pré-renderizado, CSS puro com especificidade idêntica à
 original, ícones SVG extraídos do build antigo, SEO (canonical, hreflang, Open
 Graph, JSON-LD, sitemap, robots), 404 estática, kill switch do service worker
-antigo, Vitest + Playwright (funcional, i18n, axe e regressão visual), ESLint,
+antigo, Vitest + Playwright (funcional, i18n, axe e regressão visual), oxlint,
 Prettier, `astro check`, CI, deploy via GitHub Actions, Dependabot, README e
 CONTRIBUTING. `npm audit`: 0 vulnerabilidades.
 
@@ -134,7 +134,7 @@ Antes de mudar qualquer coisa, capturar a "verdade" visual.
 - [x] Criar branch `migration/astro`.
 - [x] `npm create astro@latest` (template vazio, TypeScript strict).
 - [x] Definir Node LTS em `.nvmrc` / `engines` e um único gerenciador de pacotes (pnpm ou npm) — remover o lockfile extra.
-- [x] Configurar ESLint (flat config) + Prettier (manter `.prettierrc` atual) + `prettier-plugin-astro`.
+- [x] Configurar ESLint (flat config) + Prettier (manter `.prettierrc` atual) + `prettier-plugin-astro`. (depois migrado para oxlint)
 - [x] Configurar `site: 'https://carloshrabelo.dev'` e mover `CNAME` para `public/`.
 - [x] Estrutura proposta:
   ```

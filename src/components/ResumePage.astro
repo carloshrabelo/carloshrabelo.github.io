@@ -2,6 +2,7 @@
 import { getCollection } from "astro:content"
 import BaseLayout from "../layouts/BaseLayout.astro"
 import ResumeHeader from "./ResumeHeader.astro"
+import DownloadCvFab from "./DownloadCvFab.astro"
 import Section from "./Section.astro"
 import Entry from "./Entry.astro"
 import Period from "./Period.astro"
@@ -19,13 +20,13 @@ interface Props {
 const { lang } = Astro.props
 const t = useTranslations(lang)
 
-const experience = (await getCollection("experience")).sort((a, b) =>
+const experience = (await getCollection("experience")).toSorted((a, b) =>
   b.data.start.localeCompare(a.data.start)
 )
-const education = (await getCollection("education")).sort(
+const education = (await getCollection("education")).toSorted(
   (a, b) => a.data.order - b.data.order
 )
-const projects = (await getCollection("projects")).sort(
+const projects = (await getCollection("projects")).toSorted(
   (a, b) => a.data.order - b.data.order
 )
 ---
@@ -92,6 +93,7 @@ const projects = (await getCollection("projects")).sort(
       </Section>
     </div>
   </div>
+  <DownloadCvFab lang={lang} />
 </BaseLayout>
 
 <style>

@@ -5,9 +5,13 @@
   --color-text: #000;
   --color-link: #576674;
   --color-primary: #0abde3;
+  --color-primary-dark: #0899b8;
   --color-divider: rgba(0, 0, 0, 0.2);
 
-  --font-body: "Nunito Sans", Roboto, OpenSansRegular, Arial, sans-serif;
+  /* Self-hosted variable font (weights 200–1000), see BaseLayout */
+  --font-body:
+    "Nunito Sans Variable", "Nunito Sans", system-ui, -apple-system, "Segoe UI",
+    Roboto, Arial, sans-serif;
 
   --aside-bg: #222f3e;
   --aside-color: #c8d6e5;
@@ -15,7 +19,7 @@
   --aside-width: 300px;
 
   --nav-bg: #576574;
-  --nav-color: #c8d6e5;
+  --nav-color: #e8eef4;
   --nav-color-hover: #fff;
   --nav-width: 6rem;
 
