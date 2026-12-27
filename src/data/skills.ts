@@ -33,6 +33,10 @@ export const skillGroups: {
     ],
   },
   {
+    title: { pt: "Desenvolvimento com IA", en: "AI-assisted development" },
+    items: [{ pt: "Claude" }, { pt: "Claude Code" }],
+  },
+  {
     title: { pt: "Entrega", en: "Delivery" },
     items: [
       { pt: "Entrega contínua", en: "Continuous delivery" },

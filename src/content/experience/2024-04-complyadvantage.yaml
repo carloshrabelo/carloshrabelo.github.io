@@ -10,11 +10,11 @@ description:
   pt:
     - "Desenvolvimento do front-end do Mesh com React e TypeScript, num monorepo Nx."
     - "Evolução do design system, com tokens de tema e componentes alinhados ao Figma."
-    - "Criação de ferramentas internas de produtividade, como a comparação local de snapshots visuais do Chromatic."
+    - "Criação de skills, plugins e agentes do Claude Code para o time de front-end, automatizando a implementação de designs do Figma com os tokens do tema, a comparação local de snapshots visuais do Chromatic, a escrita de tickets no Jira e a entrada na fila de merge."
   en:
     - "Front-end development of Mesh with React and TypeScript in an Nx monorepo."
     - "Evolution of the design system, with theme tokens and components aligned with Figma."
-    - "Built internal developer tools, such as local comparison of Chromatic visual snapshots."
+    - "Built Claude Code skills, plugins and agents for the front-end team, automating Figma-to-code with theme tokens, local comparison of Chromatic visual snapshots, Jira ticket writing and the merge queue."
 technologies:
   - "React"
   - "TypeScript"
@@ -28,3 +28,4 @@ technologies:
   - "Chromatic"
   - "Vitest"
   - "Cypress"
+  - "Claude Code"
