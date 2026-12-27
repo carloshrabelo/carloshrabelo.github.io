@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test"
 
 /**
- * Visual regression. The first snapshots were checked against the old Gatsby
- * site (≤0.06% differing pixels in pt-BR on desktop, tablet, mobile and print).
+ * Visual regression. The first snapshots (December 2026 migration) were
+ * checked against the old Gatsby site: ≤0.06% differing pixels in pt-BR.
  * Update with `npm run test:e2e:update` after an intended visual change.
  */
 const viewports = {
@@ -10,7 +10,12 @@ const viewports = {
   tablet: { width: 1024, height: 768 },
   mobile: { width: 375, height: 812 },
 }
-const pages = { pt: "/", en: "/en/" }
+const pages = {
+  pt: "/",
+  en: "/en/",
+  "projects-pt": "/projetos/",
+  "projects-en": "/en/projects/",
+}
 
 test.use({ locale: "pt-BR" })
 

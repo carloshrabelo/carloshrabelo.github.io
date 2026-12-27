@@ -23,8 +23,9 @@ jobs:
       - run: npm run format:check
       - run: npm run check
       - run: npm test
-      - run: npm run build
+      # Chromium prints the CV to PDF during the build.
       - run: npx playwright install --with-deps chromium
+      - run: npm run build
       # Visual snapshots are recorded on macOS (fonts differ on Linux), so CI
       # runs the functional, i18n and accessibility tests only.
       - run: npx playwright test --grep-invert @visual

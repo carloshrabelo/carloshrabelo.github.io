@@ -19,16 +19,17 @@ animação das barras de idiomas).
 | ------------------------- | ------------------------------------------------------------ |
 | `npm install`             | Instala as dependências                                      |
 | `npm run dev`             | Servidor local em `http://localhost:4321`                    |
-| `npm run build`           | Gera o site estático em `dist/`                              |
+| `npm run build`           | Gera o site estático e os PDFs do CV em `dist/`              |
 | `npm run preview`         | Serve o `dist/` localmente                                   |
 | `npm run check`           | Checagem de tipos (Astro + TypeScript + schemas do conteúdo) |
-| `npm run lint`            | ESLint                                                       |
+| `npm run lint`            | oxlint                                                       |
 | `npm run format`          | Prettier                                                     |
 | `npm test`                | Testes unitários (Vitest)                                    |
 | `npm run test:e2e`        | Testes end-to-end, acessibilidade e regressão visual         |
 | `npm run test:e2e:update` | Regrava os snapshots visuais após uma mudança intencional    |
 
-Na primeira execução dos testes e2e: `npx playwright install chromium`.
+Na primeira execução: `npx playwright install chromium` — o Chromium imprime o
+CV em PDF (no build e também no `npm run dev`) e roda os testes e2e.
 
 ## Estrutura
 
@@ -37,14 +38,16 @@ src/
   content/            # dados do currículo (YAML, um arquivo por item)
     experience/       #   experiências profissionais
     education/        #   formação
-    projects/         #   projetos
+    projects/         #   projetos profissionais
+    personal-projects/#   projetos pessoais (com screenshot em src/assets/projects/)
   content.config.ts   # schemas (validação no build)
   data/               # perfil, contatos, redes sociais, idiomas, conhecimentos
   i18n/               # textos da interface e helpers de idioma/datas
   components/         # componentes .astro
   layouts/            # layout base (SEO, cabeçalho, barra lateral, navegação)
-  pages/              # / (pt-BR), /en/ e 404
+  pages/              # / e /en/ (currículo), /projetos/ e /en/projects/, 404
   styles/             # tokens e estilos globais
+integrations/         # integração Astro que gera os PDFs do CV
 public/               # arquivos servidos como estão (CNAME, ícones, og-image…)
 tests/
   unit/               # Vitest

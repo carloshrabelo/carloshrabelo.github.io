@@ -13,14 +13,16 @@ export default defineConfig({
     toHaveScreenshot: { maxDiffPixelRatio: 0.002, animations: "disabled" },
   },
   use: {
-    baseURL: "http://localhost:4321",
+    baseURL: "http://localhost:4322",
     serviceWorkers: "block",
     reducedMotion: "reduce",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: "npm run build && npm run preview -- --port 4321 --ignore-lock",
-    url: "http://localhost:4321",
+    command: "npm run build && npm run preview -- --port 4322 --ignore-lock",
+    url: "http://localhost:4322",
+    // A dedicated port, so an `astro dev` server on 4321 is never picked up
+    // (the dev server does not have the generated PDFs).
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },

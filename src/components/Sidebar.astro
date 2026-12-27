@@ -2,7 +2,7 @@
 import Avatar from "./Avatar.astro"
 import Icon from "./Icon.astro"
 import Widget from "./Widget.astro"
-import { profile, social, whatsappUrl } from "../data/profile"
+import { linkedinUrl, profile, social } from "../data/profile"
 import type { Lang } from "../i18n/ui"
 import { useTranslations } from "../i18n/utils"
 
@@ -37,15 +37,15 @@ const t = useTranslations(Astro.props.lang)
   <Widget title={t("contacts")}>
     <ul class="contacts">
       <li>
-        <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
-          <Icon name="mobile" />
-          {profile.phoneLabel}
-        </a>
-      </li>
-      <li>
         <a href={`mailto:${profile.email}`}>
           <Icon name="envelopeOpen" />
           {profile.email}
+        </a>
+      </li>
+      <li>
+        <a href={linkedinUrl} target="_blank" rel="noopener noreferrer">
+          <Icon name="linkedin" />
+          linkedin.com/in/{profile.linkedin}
         </a>
       </li>
     </ul>
@@ -93,12 +93,12 @@ const t = useTranslations(Astro.props.lang)
   }
 
   .justify {
-    text-align: justify;
+    text-align: left;
   }
 
   .social {
     display: flex;
-    justify-content: space-between;
+    gap: 1.5rem;
   }
   .social li {
     text-align: center;
