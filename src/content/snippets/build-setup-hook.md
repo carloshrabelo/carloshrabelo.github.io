@@ -5,8 +5,8 @@ title:
   pt: buildSetupHook
   en: buildSetupHook
 about:
-  pt: "Cria uma função de setup para testar um hook com os providers do app. O tipo dos parâmetros e do retorno vem do próprio hook - setupUseGetClientUsers({ size: 10 }) já sabe o que aceita e o que devolve."
-  en: "Creates a setup function to test a hook inside the app's providers. The parameter and return types come from the hook itself - setupUseGetClientUsers({ size: 10 }) already knows what it takes and returns."
+  pt: "Cria uma função de setup para testar um hook com os providers do app. O tipo dos parâmetros e do retorno vem do próprio hook - setupUseGetUsers({ size: 10 }) já sabe o que aceita e o que devolve."
+  en: "Creates a setup function to test a hook inside the app's providers. The parameter and return types come from the hook itself - setupUseGetUsers({ size: 10 }) already knows what it takes and returns."
 tags: [React, Testing Library, TypeScript]
 ---
 
@@ -38,16 +38,16 @@ export const buildSetupHook = <T extends (...args: any[]) => any>(
 ```
 
 <details class="tests">
-<summary><code>useGetClientUsers.test.ts</code></summary>
+<summary><code>useGetUsers.test.ts</code></summary>
 
 ```ts
 import { buildSetupHook } from "./buildSetupHook"
-import { useGetClientUsers } from "./useGetClientUsers"
+import { useGetUsers } from "./users/useGetUsers"
 
-const setupUseGetClientUsers = buildSetupHook(useGetClientUsers)
+const setupUseGetUsers = buildSetupHook(useGetUsers)
 
 it("starts loading", () => {
-  const { result } = setupUseGetClientUsers({ size: 10 })
+  const { result } = setupUseGetUsers({ size: 10 })
   expect(result.current.isPending).toBe(true)
 })
 ```

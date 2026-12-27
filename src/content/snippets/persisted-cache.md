@@ -1,6 +1,6 @@
 ---
 section: tanstack
-order: 6
+order: 8
 title:
   pt: "Cache salvo no aparelho"
   en: "Cache saved on the device"
@@ -17,7 +17,7 @@ import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persist
 import { QueryClient } from "@tanstack/react-query"
 import type { PersistQueryClientOptions } from "@tanstack/react-query-persist-client"
 
-import { endpoints } from "./endpoints"
+import { endpoints } from "./users/endpoints"
 
 const MAX_AGE = 24 * 60 * 60_000 // 1 day
 

@@ -1,6 +1,6 @@
 ---
 section: tanstack
-order: 5
+order: 7
 title:
   pt: "Lista infinita com cursor"
   en: "Infinite list with a cursor"
@@ -10,13 +10,15 @@ about:
 tags: [TanStack Query, React]
 ---
 
-**`usersInfiniteQuery.ts`**
+**`users/useGetUsersInfinite.ts`**
 
 ```ts
-import { infiniteQueryOptions, type InfiniteData } from "@tanstack/react-query"
+import { type InfiniteData, useInfiniteQuery } from "@tanstack/react-query"
 
+import buildUrl from "../buildUrl"
+import { request } from "../request"
 import { endpoints } from "./endpoints"
-import type { User } from "./users.queries"
+import type { User } from "./types"
 
 type CursorPage = { items: User[]; nextCursor: string | null }
 
@@ -28,31 +30,28 @@ function flattenUsers(data: InfiniteData<CursorPage, string | null>): User[] {
     .filter((user) => !seen.has(user.id) && Boolean(seen.add(user.id)))
 }
 
-export const usersInfiniteQuery = (search = "") =>
-  infiniteQueryOptions({
-    // Under the list endpoint: invalidating [endpoints.users.list] refreshes it too.
-    queryKey: [endpoints.users.list, "infinite", search],
+export const useGetUsersInfinite = (search = "") =>
+  useInfiniteQuery({
+    // [endpoint, params]: invalidating [endpoints.users.list] refreshes it too.
+    queryKey: [endpoints.users.list, { search, infinite: true }],
     initialPageParam: null as string | null,
-    queryFn: async ({ pageParam, signal }): Promise<CursorPage> => {
-      const params = new URLSearchParams({ search })
-      if (pageParam) params.set("cursor", pageParam)
-      const response = await fetch(`${endpoints.users.list}?${params}`, {
-        signal,
-      })
-      if (!response.ok) throw new Error(`HTTP ${response.status}`)
-      return response.json()
-    },
+    queryFn: ({ pageParam, signal }) =>
+      request<CursorPage>(
+        buildUrl(endpoints.users.list, {
+          search,
+          ...(pageParam ? { cursor: pageParam } : {}),
+        }),
+        { signal }
+      ),
     getNextPageParam: (lastPage) => lastPage.nextCursor,
     select: flattenUsers,
   })
 ```
 
-**`UserList.tsx`**
+**`users/UserList.tsx`**
 
 ```tsx
-import { useInfiniteQuery } from "@tanstack/react-query"
-
-import { usersInfiniteQuery } from "./usersInfiniteQuery"
+import { useGetUsersInfinite } from "./useGetUsersInfinite"
 
 export function UserList({ search }: { search: string }) {
   const {
@@ -60,7 +59,7 @@ export function UserList({ search }: { search: string }) {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = useInfiniteQuery(usersInfiniteQuery(search))
+  } = useGetUsersInfinite(search)
   return (
     <>
       <ul>

@@ -1,80 +1,101 @@
 ---
 section: tanstack
-order: 4
+order: 5
 title:
-  pt: "Cadastro e edição de usuários"
-  en: "Creating and editing users"
+  pt: "usePostUser e usePatchUser"
+  en: "usePostUser and usePatchUser"
 about:
-  pt: "Duas mutações com o cache em mente. O cadastro grava o usuário novo no detalhe e invalida só as listas. A edição é otimista: cancela buscas em andamento, mostra a mudança na hora, desfaz se a API falhar e confirma com o servidor no fim."
-  en: "Two mutations with the cache in mind. Creating writes the new user into its detail and invalidates only the lists. Editing is optimistic: it cancels running queries, shows the change at once, rolls back if the API fails and syncs with the server at the end."
+  pt: "As mutações aceitam as opções do useMutation (menos o mutationFn) e compõem os callbacks: primeiro a lógica de cache do hook, depois a de quem chamou. Assim usePatchUser(id, { onSuccess: closeModal }) funciona sem desligar a atualização otimista. A URL vem do mesmo objeto endpoints das buscas."
+  en: "The mutations accept useMutation's options (minus mutationFn) and compose the callbacks: the hook's cache logic first, then the caller's. So usePatchUser(id, { onSuccess: closeModal }) works without turning off the optimistic update. The URL comes from the same endpoints object as the queries."
 tags: [TanStack Query, TypeScript]
 ---
 
-**`useCreateUser.ts`**
+**`users/usePostUser.ts`**
 
 ```ts
-import { useMutation, useQueryClient } from "@tanstack/react-query"
+import {
+  type UseMutationOptions,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query"
 
+import { request } from "../request"
 import { endpoints } from "./endpoints"
-import { request, userQuery, type User } from "./users.queries"
+import type { User } from "./types"
 
-export function useCreateUser() {
+type NewUser = Pick<User, "name" | "email">
+type Options = Omit<UseMutationOptions<User, Error, NewUser>, "mutationFn">
+
+export const usePostUser = ({ onSuccess, ...options }: Options = {}) => {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (input: Omit<User, "id" | "status">) =>
+    mutationFn: (input) =>
       request<User>(endpoints.users.list, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(input),
       }),
-    onSuccess: (user) => {
+    onSuccess: async (user, ...rest) => {
       // The details page opens without another request…
-      queryClient.setQueryData(userQuery(user.id).queryKey, user)
-      // …and every list (any filter, any page) refetches when it is next shown.
-      return queryClient.invalidateQueries({ queryKey: [endpoints.users.list] })
+      queryClient.setQueryData([endpoints.users.detail(user.id)], user)
+      // …and every list refetches, since the new user changes totals and order.
+      await queryClient.invalidateQueries({ queryKey: [endpoints.users.list] })
+      await onSuccess?.(user, ...rest)
     },
+    ...options,
   })
 }
 ```
 
-**`useUpdateUser.ts`**
+**`users/usePatchUser.ts`**
 
 ```ts
-import { useMutation, useQueryClient } from "@tanstack/react-query"
+import {
+  type UseMutationOptions,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query"
 
+import { request } from "../request"
 import { endpoints } from "./endpoints"
-import { request, userQuery, type User } from "./users.queries"
+import type { User, UserChanges } from "./types"
+import { useUsersCache } from "./useUsersCache"
 
-type Changes = Partial<Omit<User, "id">> & { id: string }
+type Options = Omit<
+  UseMutationOptions<User, Error, UserChanges, User | undefined>,
+  "mutationFn"
+>
 
-export function useUpdateUser() {
+export const usePatchUser = (
+  id: string,
+  { onMutate, onError, onSettled, ...options }: Options = {}
+) => {
   const queryClient = useQueryClient()
+  const { updateUser, syncLists } = useUsersCache()
+  const queryKey = [endpoints.users.detail(id)]
+
   return useMutation({
-    // Same address as the detail query: endpoints.users.detail(id).
-    mutationFn: ({ id, ...changes }: Changes) =>
+    mutationFn: (changes) =>
       request<User>(endpoints.users.detail(id), {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(changes),
       }),
-    onMutate: async ({ id, ...changes }) => {
-      const { queryKey } = userQuery(id)
-      // A request already in flight would overwrite the optimistic value.
+    onMutate: async (changes, context) => {
+      // A request in flight would overwrite the optimistic value.
       await queryClient.cancelQueries({ queryKey })
-      const previous = queryClient.getQueryData(queryKey)
-      queryClient.setQueryData(queryKey, (user) =>
-        user ? { ...user, ...changes } : user
-      )
-      return { previous }
+      const previous = queryClient.getQueryData<User>(queryKey)
+      updateUser({ id, ...changes })
+      await onMutate?.(changes, context)
+      return previous
     },
-    onError: (_error, { id }, context) => {
-      queryClient.setQueryData(userQuery(id).queryKey, context?.previous)
+    onError: (error, changes, previous, context) => {
+      queryClient.setQueryData(queryKey, previous)
+      onError?.(error, changes, previous, context)
     },
-    onSettled: (_data, _error, { id }) =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: userQuery(id).queryKey }),
-        queryClient.invalidateQueries({ queryKey: [endpoints.users.list] }),
-      ]),
+    onSettled: (user, error, changes, previous, context) => {
+      if (user) syncLists([user])
+      onSettled?.(user, error, changes, previous, context)
+    },
+    ...options,
   })
 }
 ```

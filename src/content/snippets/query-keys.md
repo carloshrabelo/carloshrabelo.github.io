@@ -2,61 +2,35 @@
 section: tanstack
 order: 2
 title:
-  pt: "Endpoints e queryOptions por recurso"
-  en: "Endpoints and queryOptions per resource"
+  pt: "useGetUsers e useGetUser"
+  en: "useGetUsers and useGetUser"
 about:
-  pt: "Um objeto endpoints por serviço, agrupado por recurso (lista, detalhe, ações). Os mesmos caminhos viram a chave das queries e a URL das mutações, então buscar, editar e invalidar sempre falam do mesmo endereço. Invalidar [endpoints.users.list] atualiza todas as listas, de qualquer filtro e página."
-  en: "One endpoints object per service, grouped by resource (list, detail, actions). The same paths become the queries' keys and the mutations' URLs, so fetching, editing and invalidating always refer to the same address. Invalidating [endpoints.users.list] refreshes every list, any filter and any page."
+  pt: "Os hooks de busca. A chave é [endpoint, params]: o primeiro item vem do objeto endpoints e o segundo são os parâmetros normalizados pelo sanitizeObject, os mesmos que viram a query string. Invalidar [endpoints.users.list] atualiza todas as listas; [endpoints.users.list, params], só uma."
+  en: "The fetch hooks. The key is [endpoint, params]: the first item comes from the endpoints object and the second is the parameters normalized by sanitizeObject, the same ones that become the query string. Invalidating [endpoints.users.list] refreshes every list; [endpoints.users.list, params], just one."
 tags: [TanStack Query, TypeScript]
 ---
 
-**`endpoints.ts`**
+**`users/useGetUsers.ts`**
 
 ```ts
-const BASE = "/api"
+import { keepPreviousData, useQuery } from "@tanstack/react-query"
 
-export const endpoints = {
-  users: {
-    list: `${BASE}/users`,
-    detail: (id: string) => `${BASE}/users/${id}`,
-    deactivate: (id: string) => `${BASE}/users/${id}/deactivate`,
-  },
-} as const
-```
-
-**`users.queries.ts`**
-
-```ts
-import { keepPreviousData, queryOptions } from "@tanstack/react-query"
-
-import buildUrl from "./buildUrl"
+import buildUrl from "../buildUrl"
+import { request } from "../request"
+import sanitizeObject from "../sanitizeObject"
+import { DEFAULT_PAGE } from "./constants"
 import { endpoints } from "./endpoints"
-import sanitizeObject from "./sanitizeObject"
+import type { Page, User, UserFilters } from "./types"
 
-export type User = {
-  id: string
-  name: string
-  email: string
-  status: "active" | "invited"
-}
-export type UserFilters = {
-  search?: string
-  status?: User["status"]
-  page?: number
-  size?: number
-}
-export type Page<T> = { items: T[]; total: number }
+export const getUsersParams = (filters: UserFilters = {}) =>
+  sanitizeObject<UserFilters>(filters, {
+    renameKeys: { page: "page_number", size: "page_size" },
+    defaultValues: DEFAULT_PAGE,
+  })
 
-export async function request<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, init)
-  if (!response.ok) throw new Error(`HTTP ${response.status}`)
-  return response.json() as Promise<T>
-}
-
-/** Key: [endpoint, params]. Same params in any order → same cache entry. */
-export const usersQuery = (filters: UserFilters) => {
-  const params = sanitizeObject(filters)
-  return queryOptions({
+export const useGetUsers = (filters?: UserFilters) => {
+  const params = getUsersParams(filters)
+  return useQuery({
     queryKey: [endpoints.users.list, params],
     queryFn: ({ signal }) =>
       request<Page<User>>(buildUrl(endpoints.users.list, params), { signal }),
@@ -64,22 +38,34 @@ export const usersQuery = (filters: UserFilters) => {
     placeholderData: keepPreviousData,
   })
 }
+```
 
-export const userQuery = (id: string) =>
-  queryOptions({
+**`users/useGetUser.ts`**
+
+```ts
+import { useQuery } from "@tanstack/react-query"
+
+import { request } from "../request"
+import { endpoints } from "./endpoints"
+import type { User } from "./types"
+
+export const useGetUser = (id: string) =>
+  useQuery({
     queryKey: [endpoints.users.detail(id)],
     queryFn: ({ signal }) =>
       request<User>(endpoints.users.detail(id), { signal }),
+    enabled: Boolean(id),
   })
 ```
 
-**`usage.ts`**
+**`users/index.ts`**
 
 ```ts
-// Same options everywhere: the key and the type travel together.
-const { data } = useQuery(usersQuery({ search, page }))
-await queryClient.prefetchQuery(userQuery(id))
-queryClient.setQueryData(userQuery(id).queryKey, user) // typed as User
-// Every list, any filter and page:
-queryClient.invalidateQueries({ queryKey: [endpoints.users.list] })
+// Only hooks and types are public: endpoints, request and params stay inside.
+export type { Page, User, UserChanges, UserFilters } from "./types"
+export { useGetUser } from "./useGetUser"
+export { useGetUsers } from "./useGetUsers"
+export { usePatchUser } from "./usePatchUser"
+export { usePostUser } from "./usePostUser"
+export { useSelectUser } from "./useSelectUser"
 ```

@@ -48,22 +48,25 @@ afterEach(() => {
 ```
 
 <details class="tests">
-<summary><code>useGetClientUsers.test.tsx</code></summary>
+<summary><code>UsersTable.test.tsx</code></summary>
 
 ```tsx
 import { http, HttpResponse } from "msw"
 import { vi } from "vitest"
 
 import { server } from "./setupTests"
+import { endpoints } from "./users/endpoints"
 
-// Stub a hook: components that call useGetClientUsers get this result.
+// Stub a hook: components that call useGetUsers get this result.
 // vi.mock is hoisted, so it runs before the component imports the hook.
-vi.mock("./useGetClientUsers", () => ({
-  useGetClientUsers: vi.fn(() => ({ isSuccess: true, data: [] })),
+vi.mock("./users/useGetUsers", () => ({
+  useGetUsers: vi.fn(() => ({ isSuccess: true, data: [] })),
 }))
 
 // Or keep the hook and make the API fail, only in this test file.
-server.use(http.get("/api/", () => new HttpResponse(null, { status: 500 })))
+server.use(
+  http.get(endpoints.users.list, () => new HttpResponse(null, { status: 500 }))
+)
 ```
 
 </details>

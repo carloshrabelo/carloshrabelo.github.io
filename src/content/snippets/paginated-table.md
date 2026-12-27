@@ -5,31 +5,30 @@ title:
   pt: "Tabela paginada com filtros na URL"
   en: "Paginated table with filters in the URL"
 about:
-  pt: "Página, tamanho e busca moram na URL: o link pode ser compartilhado, o voltar do navegador funciona e a chave da query muda junto. Mudar um filtro volta para a página 1, e o keepPreviousData do snippet anterior mantém a tabela na tela enquanto a próxima página carrega."
-  en: "Page, size and search live in the URL: the link can be shared, the browser's back button works and the query key changes with it. Changing a filter goes back to page 1, and keepPreviousData from the previous snippet keeps the table on screen while the next page loads."
+  pt: "Página, tamanho e busca moram na URL: o link pode ser compartilhado, o voltar do navegador funciona e a chave do useGetUsers muda junto. Mudar um filtro volta para a página 1, e o keepPreviousData mantém a tabela na tela enquanto a próxima página carrega."
+  en: "Page, size and search live in the URL: the link can be shared, the browser's back button works and useGetUsers' key changes with it. Changing a filter goes back to page 1, and keepPreviousData keeps the table on screen while the next page loads."
 tags: [TanStack Query, React Router, React]
 ---
 
-**`useUsersTable.ts`**
+**`users/useUsersTable.ts`**
 
 ```ts
-import { useQuery } from "@tanstack/react-query"
 import { useSearchParams } from "react-router"
 
-import { usersQuery, type UserFilters } from "./users.queries"
-
-const DEFAULT_SIZE = 25
+import { DEFAULT_PAGE } from "./constants"
+import type { UserFilters } from "./types"
+import { useGetUsers } from "./useGetUsers"
 
 export function useUsersTable() {
   const [params, setParams] = useSearchParams()
   const filters: UserFilters = {
     search: params.get("search") ?? undefined,
     status: (params.get("status") as UserFilters["status"]) ?? undefined,
-    page: Number(params.get("page") ?? 1),
-    size: Number(params.get("size") ?? DEFAULT_SIZE),
+    page: Number(params.get("page") ?? DEFAULT_PAGE.page),
+    size: Number(params.get("size") ?? DEFAULT_PAGE.size),
   }
 
-  const query = useQuery(usersQuery(filters))
+  const query = useGetUsers(filters)
 
   /** Changes filters; any filter other than the page goes back to page 1. */
   const update = (next: Partial<UserFilters>) =>

@@ -79,4 +79,4 @@ useMutation({
 })
 ```
 
-Buscar, editar e invalidar passam a falar do mesmo endereço, escrito num lugar só. Mudar um caminho no backend é mudar uma linha. Mostro o conjunto completo, com `queryOptions`, no snippet [Endpoints e queryOptions por recurso](/pt/snippets/#query-keys).
+Buscar, editar e invalidar passam a falar do mesmo endereço, escrito num lugar só. Mudar um caminho no backend é mudar uma linha. Mostro o serviço completo nos snippets, a partir de [useGetUsers e useGetUser](/pt/snippets/#query-keys).

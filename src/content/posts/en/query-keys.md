@@ -79,4 +79,4 @@ useMutation({
 })
 ```
 
-Fetching, editing and invalidating now refer to the same address, written in one place. Changing a path in the backend means changing one line. I show the full set, with `queryOptions`, in the [Endpoints and queryOptions per resource](/snippets/#query-keys) snippet.
+Fetching, editing and invalidating now refer to the same address, written in one place. Changing a path in the backend means changing one line. I show the full service in the snippets, starting with the [useGetUsers and useGetUser](/snippets/#query-keys) snippet.
