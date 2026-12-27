@@ -22,7 +22,7 @@ The idea comes from [DataLoader](https://github.com/graphql/dataloader): each co
 ```ts
 import DataLoader from "dataloader"
 
-import { endpoints } from "./endpoints"
+import { usersEndpoints } from "./endpoints"
 
 type User = { id: string; name: string }
 
@@ -72,6 +72,27 @@ export const userQuery = (id: string) =>
 
 export const useUser = (id: string) => useQuery(userQuery(id)).data
 ```
+
+<details class="compare">
+<summary>userLoader</summary>
+
+```ts
+import { queryOptions, useQuery } from "@tanstack/react-query"
+
+// Without the loader: one request per row. A table of 50 users makes 50 calls.
+export const userQuery = (id: string) =>
+  queryOptions({
+    queryKey: usersKeys.detail(id),
+    queryFn: () => request<User>(usersEndpoints.detail(id)),
+    staleTime: 10 * 60_000,
+  })
+
+export const useUser = (id: string) => useQuery(userQuery(id)).data
+```
+
+</details>
+
+Turn the switch off to see the same query without the loader: one request per row.
 
 Each row calls `useUser(id)`. TanStack Query dedupes repeated ids and doesn't refetch what is already cached. Whatever is left reaches the loader in the same tick and becomes a single request.
 

@@ -46,6 +46,30 @@ export const usersKeys = {
 }
 ```
 
+<details class="compare">
+<summary>usersKeys</summary>
+
+```ts
+// Without the factory: the URL is the key, written again at every call site.
+useQuery({
+  queryKey: [`/api/v2/users?page_number=1&page_size=25&search=${search}`],
+  queryFn: () =>
+    request<UserPage>(
+      `/api/v2/users?page_number=1&page_size=25&search=${search}`
+    ),
+})
+
+// Invalidating "every list" means matching strings, and it also sweeps
+// /api/v2/users/42, the details, because the prefix is the same.
+queryClient.invalidateQueries({
+  predicate: (query) => String(query.queryKey[0]).startsWith("/api/v2/users"),
+})
+```
+
+</details>
+
+Turn the switch off to see what the factory replaces: the URL as the key, repeated at every call, and an invalidation by string prefix that also sweeps the details.
+
 | Rule                                             | Why                                                        |
 | ------------------------------------------------ | ---------------------------------------------------------- |
 | Everything starts from an `all` tuple            | Invalidating the whole resource is one call                |
