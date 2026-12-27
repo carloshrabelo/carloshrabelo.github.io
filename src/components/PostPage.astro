@@ -1,12 +1,13 @@
 ---
-import { render } from "astro:content"
+import { getCollection, render } from "astro:content"
 import BaseLayout from "../layouts/BaseLayout.astro"
 import Badge from "./Badge.astro"
 import { profile } from "../data/profile"
 import { languages, type Lang } from "../i18n/ui"
-import { useTranslations } from "../i18n/utils"
+import { localize, useTranslations } from "../i18n/utils"
 import { routes } from "../i18n/routes"
 import { formatPostDate, postPaths, postSlug, type Post } from "../lib/posts"
+import { linkedSnippets } from "../lib/related"
 
 interface Props {
   lang: Lang
@@ -17,6 +18,10 @@ const { lang, post } = Astro.props
 const t = useTranslations(lang)
 const { Content } = await render(post)
 const paths = postPaths(postSlug(post))
+const snippets = await getCollection("snippets")
+const related = linkedSnippets(post).flatMap(
+  (id) => snippets.find((snippet) => snippet.id === id) ?? []
+)
 const url = new URL(paths[lang], Astro.site).href
 const jsonLd = {
   "@context": "https://schema.org",
@@ -64,6 +69,20 @@ const jsonLd = {
     <div class="prose">
       <Content />
     </div>
+    {related.length > 0 && (
+      <aside class="related" aria-labelledby="related-title">
+        <h2 id="related-title">{t("blog.related")}</h2>
+        <ul>
+          {related.map((snippet) => (
+            <li>
+              <a href={`${routes.snippets[lang]}#${snippet.id}`}>
+                {localize(snippet.data.title, lang)}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    )}
   </article>
 </BaseLayout>
 
@@ -74,6 +93,31 @@ const jsonLd = {
 </script>
 
 <style>
+  .related {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px dashed var(--color-divider);
+  }
+  .related h2 {
+    margin: 0 0 0.75rem;
+    font-size: 0.875em;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-muted-strong);
+  }
+  .related ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .related a {
+    font-weight: 700;
+    color: var(--color-primary-text);
+  }
   /* Wide code blocks scroll inside the post instead of widening the page. */
   :global(.container:has(.post)) {
     min-width: 0;

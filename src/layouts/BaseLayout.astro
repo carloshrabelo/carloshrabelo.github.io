@@ -119,6 +119,12 @@ const personJsonLd = {
     <link rel="apple-touch-icon" href="/icons/icon-180x180.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={t("blog.rss")}
+      href={lang === "en" ? "/rss.xml" : "/pt/rss.xml"}
+    />
 
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={site} />
