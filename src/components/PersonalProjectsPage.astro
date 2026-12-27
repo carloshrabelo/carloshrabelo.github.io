@@ -57,7 +57,15 @@ const hostLabel = (url: string) => url.replace(/^https?:\/\/|\/$/g, "")
             </a>
           )}
           <div class="body">
-            <h2>{localize(data.title, lang)}</h2>
+            <h2 class="card-title">
+              <a
+                href={data.url ?? data.repository}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {localize(data.title, lang)}
+              </a>
+            </h2>
             <div class="links">
               {data.url && (
                 <a href={data.url} target="_blank" rel="noopener noreferrer">
@@ -102,7 +110,10 @@ const hostLabel = (url: string) => url.replace(/^https?:\/\/|\/$/g, "")
     border-bottom: 1px dashed var(--color-divider);
   }
   .page-title {
-    font-size: 2em;
+    font-size: 2.25em;
+    font-weight: 900;
+    letter-spacing: 0.01em;
+    line-height: 1.1;
     text-transform: uppercase;
   }
   .intro p {
@@ -122,14 +133,58 @@ const hostLabel = (url: string) => url.replace(/^https?:\/\/|\/$/g, "")
   }
 
   .card {
+    position: relative;
     display: flex;
     flex-direction: column;
     background: #fff;
+    border: 1px solid transparent;
     border-radius: 0.5rem;
     overflow: hidden;
     box-shadow:
       0 1px 3px rgba(0, 0, 0, 0.12),
       0 1px 2px rgba(0, 0, 0, 0.18);
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease,
+      border-color 0.2s ease;
+  }
+  .card:hover,
+  .card:focus-within {
+    transform: translateY(-4px);
+    border-color: var(--color-primary);
+    box-shadow:
+      0 12px 24px rgba(34, 47, 62, 0.16),
+      0 4px 8px rgba(34, 47, 62, 0.12);
+  }
+  .shot {
+    overflow: hidden;
+  }
+  .shot :global(img) {
+    transition: transform 0.4s ease;
+  }
+  .card:hover .shot :global(img) {
+    transform: scale(1.03);
+  }
+
+  .card-title a {
+    color: inherit;
+  }
+  .card-title a:hover,
+  .card:hover .card-title a {
+    color: var(--color-primary);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card,
+    .shot :global(img) {
+      transition: none;
+    }
+    .card:hover,
+    .card:focus-within {
+      transform: none;
+    }
+    .card:hover .shot :global(img) {
+      transform: none;
+    }
   }
   .shot {
     display: block;
@@ -148,6 +203,8 @@ const hostLabel = (url: string) => url.replace(/^https?:\/\/|\/$/g, "")
   }
   .body h2 {
     font-size: 1.5em;
+    font-weight: 850;
+    letter-spacing: -0.01em;
   }
   .body p {
     margin: 0.5rem 0;

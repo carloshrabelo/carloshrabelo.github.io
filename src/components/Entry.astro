@@ -27,8 +27,12 @@ const {
 
 <div class="entry">
   {title && <h3>{title}</h3>}
-  {company && <strong>{company}</strong>}
-  {period && <Period lang={lang} {...period} />}
+  {(company || period) && (
+    <div class="meta">
+      {company && <strong>{company}</strong>}
+      {period && <Period lang={lang} {...period} />}
+    </div>
+  )}
   {about && <div>{about}</div>}
   {description.length > 0 && (
     <ul class="description">
@@ -43,6 +47,28 @@ const {
 </div>
 
 <style>
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    column-gap: 1rem;
+  }
+  .meta :global(.period) {
+    float: none;
+    height: auto;
+    margin-left: auto;
+  }
+  @media (max-width: 450px) {
+    .meta :global(.period) {
+      margin-left: 0;
+    }
+  }
+  .entry h3 {
+    font-size: 1.15em;
+    font-weight: 750;
+    margin-bottom: 0.15rem;
+  }
   .description {
     margin-bottom: 0.25rem;
     margin-top: 0.25rem;

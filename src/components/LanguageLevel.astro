@@ -2,118 +2,57 @@
 interface Props {
   name: string
   level: string
-  /** 0–100 */
+  /** Filled segments, 1–5 */
   value: number
 }
 
+const SEGMENTS = 5
 const { name, level, value } = Astro.props
 ---
 
-<div>
-  <p class="label">
-    {name}
-    <span class="level">{level}</span>
-  </p>
-  <progress
-    class="bar"
-    value={value}
-    max="100"
-    aria-label={`${name}: ${level}`}
-    data-animate
-  >
-    {value}%
-  </progress>
+<div class="language">
+  <span class="name">{name}</span>
+  <span class="level">{level}</span>
+  <span class="meter" role="img" aria-label={`${name}: ${level}`}>
+    {Array.from({ length: SEGMENTS }, (_, i) => (
+      <span class:list={["segment", { filled: i < value }]} />
+    ))}
+  </span>
 </div>
 
-<script>
-  // Fill the bars when they scroll into view (the HTML already holds the final
-  // value, so without JS, in print, or with reduced motion nothing changes).
-  const bars = document.querySelectorAll<HTMLProgressElement>(
-    "progress[data-animate]"
-  )
-  const reduceMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
-  ).matches
-  if (!reduceMotion && "IntersectionObserver" in window) {
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue
-        const bar = entry.target as HTMLProgressElement
-        bar.value = Number(bar.dataset.value)
-        observer.unobserve(bar)
-      }
-    })
-    bars.forEach((bar) => {
-      bar.dataset.value = String(bar.value)
-      bar.value = 0
-      observer.observe(bar)
-    })
-    // Never print an empty or half-animated bar: fill them all as soon as
-    // printing starts (beforeprint for the print dialog, the media query for
-    // headless "print to PDF").
-    const fill = () => {
-      observer.disconnect()
-      bars.forEach((bar) => (bar.value = Number(bar.dataset.value)))
-    }
-    window.addEventListener("beforeprint", fill)
-    window.matchMedia("print").addEventListener("change", (event) => {
-      if (event.matches) fill()
-    })
-  }
-</script>
-
 <style>
-  .label {
-    margin-bottom: 0;
-    margin-top: 0.5rem;
+  .language {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    row-gap: 0.35rem;
+    margin-top: 0.75rem;
+  }
+  .name {
+    font-weight: 650;
   }
   .level {
-    float: right;
+    font-size: 0.875em;
+    color: #4a5562;
   }
-
-  .bar[value] {
-    background-color: #eee;
-    border-radius: 2px;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25) inset;
-    appearance: none;
-    border: none;
-    color: var(--color-primary);
-    width: 100%;
+  .meter {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
   }
-  .bar[value]::-moz-progress-bar {
+  .segment {
+    height: 8px;
+    border-radius: 999px;
+    background: #dde3ea;
+  }
+  .segment.filled {
     background: var(--color-primary);
   }
-  .bar[value]::-webkit-progress-value {
-    transition: width 2.5s ease-in-out;
-    background: var(--color-primary);
-  }
-  .bar[value]::-webkit-progress-bar {
-    background-color: #eee;
-    border-radius: 2px;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25) inset;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .bar[value]::-webkit-progress-value {
-      transition: none;
-    }
-  }
   @media print {
-    .bar[value]::-webkit-progress-value {
-      transition: none;
-    }
-  }
-  @media print {
-    .bar[value],
-    .bar[value]::-webkit-progress-bar {
+    .segment {
       print-color-adjust: exact;
       -webkit-print-color-adjust: exact;
-      box-shadow: 0 0px 40px #ccc inset;
-    }
-    .bar[value]::-moz-progress-bar,
-    .bar[value]::-webkit-progress-value {
-      print-color-adjust: exact;
-      -webkit-print-color-adjust: exact;
-      box-shadow: 0 0px 40px var(--color-primary) inset;
     }
   }
 </style>
