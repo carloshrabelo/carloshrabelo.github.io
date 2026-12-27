@@ -91,10 +91,22 @@ const snippets = defineCollection({
   }),
 })
 
+/** Blog posts: posts/<lang>/<slug>.md, one file per language. */
+const posts = defineCollection({
+  loader: glob({ pattern: "{pt,en}/*.md", base: "./src/content/posts" }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    date: z.coerce.date(),
+    tags: z.array(z.string()).default([]),
+  }),
+})
+
 export const collections = {
   experience,
   education,
   projects,
   personalProjects,
   snippets,
+  posts,
 }

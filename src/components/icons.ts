@@ -61,6 +61,11 @@ export const icons = {
     stroke: true,
     body: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>',
   },
+  bookOpen: {
+    viewBox: "0 0 24 24",
+    stroke: true,
+    body: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>',
+  },
   code: {
     viewBox: "0 0 24 24",
     stroke: true,

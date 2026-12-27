@@ -21,9 +21,23 @@ interface Props {
   page?: PageKey
   /** Skip canonical/hreflang/JSON-LD (e.g. 404). */
   noindex?: boolean
+  /** URL of this page in each language, when it is not one of `routes` (blog posts). */
+  paths?: Record<Lang, string>
+  /** Replaces the ProfilePage JSON-LD (e.g. BlogPosting). */
+  jsonLd?: Record<string, unknown>
+  ogType?: "profile" | "article"
 }
 
-const { lang, title, description, page = "home", noindex = false } = Astro.props
+const {
+  lang,
+  title,
+  description,
+  page = "home",
+  noindex = false,
+  paths = routes[page],
+  jsonLd,
+  ogType = "profile",
+} = Astro.props
 const t = useTranslations(lang)
 const site = t("site.title")
 // The home page leads with the name and role, which is what people search for.
@@ -33,7 +47,7 @@ const fullTitle =
     : `${title.charAt(0).toUpperCase()}${title.slice(1)} | ${site}`
 const metaDescription = description ?? t("site.description")
 const htmlLang = languages[lang].htmlLang
-const canonical = new URL(routes[page][lang], Astro.site)
+const canonical = new URL(paths[lang], Astro.site)
 // Generated at build time by integrations/og-images.mjs.
 const ogImage = new URL(`/og/${page}-${lang}.png`, Astro.site)
 
@@ -106,7 +120,7 @@ const personJsonLd = {
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
-    <meta property="og:type" content="profile" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={site} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={metaDescription} />
@@ -141,17 +155,17 @@ const personJsonLd = {
           <link
             rel="alternate"
             hreflang={languages[code].htmlLang}
-            href={new URL(routes[page][code], Astro.site).href}
+            href={new URL(paths[code], Astro.site).href}
           />
         ))}
         <link
           rel="alternate"
           hreflang="x-default"
-          href={new URL(routes[page][defaultLang], Astro.site).href}
+          href={new URL(paths[defaultLang], Astro.site).href}
         />
         <script
           type="application/ld+json"
-          set:html={JSON.stringify(personJsonLd)}
+          set:html={JSON.stringify(jsonLd ?? personJsonLd)}
         />
       </>
     )}
@@ -191,7 +205,7 @@ const personJsonLd = {
       {lang === "en" ? "Skip to content" : "Pular para o conteúdo"}
     </a>
     <div class="app">
-      <TopBar lang={lang} page={page} />
+      <TopBar lang={lang} page={page} paths={paths} />
       <Sidebar lang={lang} />
       <Nav lang={lang} page={page} />
       <main class="container" id="main">

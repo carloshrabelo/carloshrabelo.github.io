@@ -41,9 +41,12 @@ export default defineConfig({
       // paths differ between languages (/projects/ and /pt/projetos/).
       serialize(item) {
         const path = new URL(item.url).pathname
-        const pair = Object.values(routes).find(
-          (p) => p.en === path || p["pt-br"] === path
-        )
+        const post = path.match(/^(?:\/pt)?\/blog\/([^/]+)\/$/)
+        const pair = post
+          ? { en: `/blog/${post[1]}/`, "pt-br": `/pt/blog/${post[1]}/` }
+          : Object.values(routes).find(
+              (p) => p.en === path || p["pt-br"] === path
+            )
         if (pair)
           item.links = [
             {

@@ -228,6 +228,48 @@ test.describe("content and i18n", () => {
     ).toBeVisible()
   })
 
+  test("blog lists posts and each post has its own page in both languages", async ({
+    page,
+  }) => {
+    await page.goto("/")
+    await page
+      .getByRole("navigation")
+      .getByRole("link", { name: "Blog" })
+      .click()
+    await expect(page).toHaveURL("/blog/")
+    await page
+      .getByRole("link", { name: "Combining requests with batch loading" })
+      .click()
+    await expect(page).toHaveURL("/blog/batch-loading/")
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: "Combining requests with batch loading",
+      })
+    ).toBeVisible()
+    const jsonLd = JSON.parse(
+      (await page
+        .locator('script[type="application/ld+json"]')
+        .textContent()) ?? "{}"
+    )
+    expect(jsonLd["@type"]).toBe("BlogPosting")
+    await expect(
+      page.locator('link[rel="alternate"][hreflang="pt-BR"]')
+    ).toHaveAttribute(
+      "href",
+      "https://carloshrabelo.dev/pt/blog/batch-loading/"
+    )
+    // The language switcher keeps the reader on the same post.
+    await page.getByRole("link", { name: /Português/ }).click()
+    await expect(page).toHaveURL("/pt/blog/batch-loading/")
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: "Juntando requisições com batch loading",
+      })
+    ).toBeVisible()
+  })
+
   test("CV download button serves the PDF of the current language", async ({
     page,
     request,
@@ -325,6 +367,10 @@ test.describe("accessibility", () => {
     "/pt/projetos/",
     "/snippets/",
     "/pt/snippets/",
+    "/blog/",
+    "/pt/blog/",
+    "/blog/batch-loading/",
+    "/pt/blog/batch-loading/",
   ]) {
     for (const width of [1440, 375]) {
       test(`${path} at ${width}px has no axe violations`, async ({ page }) => {

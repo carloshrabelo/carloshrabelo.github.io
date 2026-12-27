@@ -10,9 +10,11 @@ import { routes, type PageKey } from "../i18n/routes"
 interface Props {
   lang: Lang
   page: PageKey
+  /** This page in each language, when it is not one of `routes`. */
+  paths?: Record<Lang, string>
 }
 
-const { lang, page } = Astro.props
+const { lang, page, paths = routes[page] } = Astro.props
 const t = useTranslations(lang)
 
 /** Inline SVG with a unique mask id (every circle-flags file uses id="a"). */
@@ -40,7 +42,7 @@ const options = [
     return (
       <a
         class:list={["lang", { active }]}
-        href={routes[page][code]}
+        href={paths[code]}
         hreflang={languages[code].htmlLang}
         lang={languages[code].htmlLang}
         aria-current={active ? "page" : undefined}

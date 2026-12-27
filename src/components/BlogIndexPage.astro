@@ -1,0 +1,126 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro"
+import Badge from "./Badge.astro"
+import type { Lang } from "../i18n/ui"
+import { useTranslations } from "../i18n/utils"
+import { formatPostDate, getPosts, postPaths, postSlug } from "../lib/posts"
+
+interface Props {
+  lang: Lang
+}
+
+const { lang } = Astro.props
+const t = useTranslations(lang)
+const posts = await getPosts(lang)
+---
+
+<BaseLayout
+  lang={lang}
+  page="blog"
+  title={t("blog.title")}
+  description={t("blog.intro")}
+>
+  <div class="intro">
+    <h1 class="page-title">{t("blog.title")}</h1>
+    <p>{t("blog.intro")}</p>
+  </div>
+  <ol class="posts">
+    {posts.map((post) => {
+      const href = postPaths(postSlug(post))[lang]
+      return (
+        <li class="post">
+          <time datetime={post.data.date.toISOString().slice(0, 10)}>
+            {formatPostDate(post.data.date, lang)}
+          </time>
+          <h2>
+            <a href={href}>{post.data.title}</a>
+          </h2>
+          <p>{post.data.description}</p>
+          <div class="badges">
+            {post.data.tags.map((tag) => (
+              <Badge>{tag}</Badge>
+            ))}
+          </div>
+        </li>
+      )
+    })}
+  </ol>
+</BaseLayout>
+
+<style>
+  .intro {
+    padding: var(--padding);
+    border-bottom: 1px dashed var(--color-divider);
+  }
+  .page-title {
+    font-size: 2.25em;
+    font-weight: 900;
+    letter-spacing: 0.01em;
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+  .intro p {
+    margin: 0.5rem 0 0;
+    max-width: 60ch;
+  }
+  .posts {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 1.5rem var(--padding);
+    list-style: none;
+  }
+  .post {
+    position: relative;
+    padding: 1rem;
+    background: var(--surface);
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+    box-shadow:
+      0 1px 3px rgba(0, 0, 0, 0.12),
+      0 1px 2px rgba(0, 0, 0, 0.18);
+    transition:
+      transform 0.2s ease,
+      border-color 0.2s ease;
+  }
+  .post:hover,
+  .post:focus-within {
+    transform: translateY(-2px);
+    border-color: var(--color-primary);
+  }
+  time {
+    font-size: 0.875em;
+    color: var(--color-muted);
+  }
+  .post h2 {
+    margin: 0.25rem 0;
+    font-size: 1.5em;
+    font-weight: 850;
+    letter-spacing: -0.01em;
+  }
+  .post h2 a {
+    color: inherit;
+  }
+  /* The whole card is clickable through the title link. */
+  .post h2 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .post:hover h2 a {
+    color: var(--color-primary-text);
+  }
+  .post p {
+    margin: 0.25rem 0 0.75rem;
+    max-width: 70ch;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .post {
+      transition: none;
+    }
+    .post:hover,
+    .post:focus-within {
+      transform: none;
+    }
+  }
+</style>

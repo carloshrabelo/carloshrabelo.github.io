@@ -11,15 +11,16 @@ import { profile } from "../data/profile"
 interface Props {
   lang: Lang
   page: PageKey
+  paths?: Record<Lang, string>
 }
 
-const { lang, page } = Astro.props
+const { lang, page, paths } = Astro.props
 ---
 
 <header class="top">
   <div class="actions">
     <ThemeToggle lang={lang} />
-    <LanguageSwitcher lang={lang} page={page} />
+    <LanguageSwitcher lang={lang} page={page} paths={paths} />
   </div>
   <a class="home" href={routes.home[lang]} aria-label={profile.name}>
     <Avatar id="top" style="width: 40px; margin-right: 10px" />
