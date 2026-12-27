@@ -1,11 +1,9 @@
 ---
 interface Props {
   title: string
-  /** Leave the section out of the printed / PDF CV. */
-  hideInPrint?: boolean
 }
 
-const { title, hideInPrint = false } = Astro.props
+const { title } = Astro.props
 const id = `section-${title
   .normalize("NFD")
   .replace(/[\u0300-\u036f]/g, "")
@@ -13,10 +11,7 @@ const id = `section-${title
   .replace(/[^a-z0-9]+/g, "-")}`
 ---
 
-<section
-  class:list={["section", { "hide-in-print": hideInPrint }]}
-  aria-labelledby={id}
->
+<section class="section" aria-labelledby={id}>
   <h2 class="title" id={id}>
     {title}
   </h2>
@@ -38,9 +33,6 @@ const id = `section-${title
     text-transform: uppercase;
   }
   @media print {
-    .hide-in-print {
-      display: none;
-    }
     .section {
       padding: 0.25rem 0;
     }

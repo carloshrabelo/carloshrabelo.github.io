@@ -1,7 +1,8 @@
 ---
-import { Picture } from "astro:assets"
-import enFlag from "../assets/en.png"
-import brFlag from "../assets/br.png"
+// Round flags from circle-flags (MIT, https://github.com/HatScripts/circle-flags),
+// inlined at build time: no extra requests.
+import gbFlag from "circle-flags/flags/gb.svg?raw"
+import ptFlag from "circle-flags/flags/pt.svg?raw"
 import { languages, type Lang } from "../i18n/ui"
 import { useTranslations } from "../i18n/utils"
 import { routes, type PageKey } from "../i18n/routes"
@@ -14,20 +15,27 @@ interface Props {
 const { lang, page } = Astro.props
 const t = useTranslations(lang)
 
+/** Inline SVG with a unique mask id (every circle-flags file uses id="a"). */
+const inline = (svg: string, id: string) =>
+  svg
+    .replace('id="a"', `id="${id}"`)
+    .replace("url(#a)", `url(#${id})`)
+    .replace(/ width="512" height="512"/, "")
+    .replace("<svg ", '<svg class="flag" aria-hidden="true" focusable="false" ')
+
+/** Toggle switch: a sliding "thumb" marks the current language. */
 const options = [
-  {
-    code: "en",
-    flag: enFlag,
-  },
-  {
-    code: "pt-br",
-    flag: brFlag,
-  },
+  { code: "en", short: "EN", flag: inline(gbFlag, "flag-mask-en") },
+  { code: "pt-br", short: "PT", flag: inline(ptFlag, "flag-mask-pt") },
 ] as const
 ---
 
-<div>
-  {options.map(({ code, flag }) => {
+<nav
+  class="switcher"
+  aria-label={t("lang.label")}
+  data-active={options.findIndex(({ code }) => code === lang)}
+>
+  {options.map(({ code, short, flag }) => {
     const active = code === lang
     return (
       <a
@@ -38,64 +46,138 @@ const options = [
         aria-current={active ? "page" : undefined}
         data-lang-choice={code}
       >
-        <Picture
-          src={flag}
-          formats={["avif", "webp"]}
-          fallbackFormat="png"
-          widths={[34, 68]}
-          sizes="34px"
-          width={34}
-          height={21}
-          alt={
-            active
-              ? languages[code].label
-              : `${t("lang.switch")} ${languages[code].label}`
-          }
-        />
+        <Fragment set:html={flag} />
+        <span class="code" aria-hidden="true">
+          {short}
+        </span>
+        <span class="visually-hidden">
+          {active
+            ? languages[code].label
+            : `${t("lang.switch")} ${languages[code].label}`}
+        </span>
       </a>
     )
   })}
-</div>
+</nav>
 
 <script>
-  // Remember an explicit choice so the auto-detection in BaseLayout respects it.
-  document
-    .querySelectorAll<HTMLAnchorElement>("[data-lang-choice]")
-    .forEach((link) => {
-      link.addEventListener("click", () => {
+  // Remember an explicit choice (the auto-detection in BaseLayout respects
+  // it) and slide the thumb to the chosen language before leaving the page.
+  const SLIDE_MS = 250
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
+
+  document.querySelectorAll<HTMLElement>(".switcher").forEach((switcher) => {
+    const links = [
+      ...switcher.querySelectorAll<HTMLAnchorElement>("[data-lang-choice]"),
+    ]
+    links.forEach((link, index) => {
+      link.addEventListener("click", (event) => {
         try {
           localStorage.setItem("lang", link.dataset.langChoice!)
         } catch {
           /* storage unavailable */
         }
+        const plainClick =
+          event.button === 0 &&
+          !event.metaKey &&
+          !event.ctrlKey &&
+          !event.shiftKey &&
+          !event.altKey
+        if (
+          !plainClick ||
+          reduceMotion.matches ||
+          link.classList.contains("active")
+        )
+          return
+        event.preventDefault()
+        switcher.dataset.active = String(index)
+        links.forEach((other) =>
+          other.classList.toggle("active", other === link)
+        )
+        setTimeout(() => location.assign(link.href), SLIDE_MS)
       })
     })
+  })
 </script>
 
 <style>
-  .lang {
-    padding: 0 0.5rem;
-    text-decoration: none;
-    cursor: pointer;
-    opacity: 0.5;
-    width: 50px;
+  .switcher {
     position: relative;
-    display: inline-block;
+    display: inline-grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 2px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  }
+  /* The thumb: a white pill under the current language. */
+  .switcher::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    left: 2px;
+    width: calc(50% - 2px);
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .switcher[data-active="1"]::before {
+    transform: translateX(100%);
+  }
+  .lang {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.2rem 0.6rem 0.2rem 0.3rem;
+    border-radius: 999px;
+    color: var(--aside-color);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    text-decoration: none;
+    transition: color 0.25s;
+  }
+  .lang:visited {
+    color: var(--aside-color);
+  }
+  .lang:hover {
+    color: #fff;
   }
   .lang.active,
-  .lang:hover,
-  .lang:focus-visible {
+  .lang.active:visited {
+    color: var(--aside-bg);
+  }
+  .lang :global(.flag) {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+    transition:
+      filter 0.25s,
+      opacity 0.25s;
+  }
+  .lang:not(.active) :global(.flag) {
+    filter: saturate(0.6);
+    opacity: 0.85;
+  }
+  .lang:hover :global(.flag) {
+    filter: none;
     opacity: 1;
   }
-  .lang :global(img) {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 8 / 5;
-    object-fit: cover;
+  .lang:focus-visible {
+    outline-offset: 1px;
   }
-  .lang:hover :global(img) {
-    box-shadow: 3px 3px 3px #ccc;
-    border-radius: 10%;
+  @media (prefers-reduced-motion: reduce) {
+    .switcher::before,
+    .lang,
+    .lang :global(.flag) {
+      transition: none;
+    }
   }
 </style>

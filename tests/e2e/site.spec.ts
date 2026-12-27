@@ -185,6 +185,18 @@ test.describe("content and i18n", () => {
     }
   })
 
+  test("favicons are served", async ({ request }) => {
+    for (const path of [
+      "/favicon.ico",
+      "/favicon-32x32.png",
+      "/icons/icon-180x180.png",
+      "/icons/icon-192x192.png",
+      "/icons/icon-512x512.png",
+    ]) {
+      expect((await request.get(path)).status(), path).toBe(200)
+    }
+  })
+
   test("404 page", async ({ page }) => {
     const response = await page.goto("/does-not-exist")
     expect(response?.status()).toBe(404)

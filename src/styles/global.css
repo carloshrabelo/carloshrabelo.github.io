@@ -120,6 +120,14 @@ strong {
   }
 }
 
+/* Theme switch: the new theme is revealed by a circle clip-path animated from
+   the toggle (see ThemeToggle), instead of the default cross-fade. */
+:root.theme-transition::view-transition-old(root),
+:root.theme-transition::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 /* Cross-fade between pages (same-origin navigations), no JavaScript needed. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {

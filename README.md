@@ -85,6 +85,7 @@ npm run dev
 | `npm run test:e2e:update`                 | Records the macOS visual snapshots again after an intended change.                                                |
 | `npm run test:visual:linux`               | Visual tests in the Linux Playwright image used by CI (Docker); add `-- --update-snapshots` to record them.       |
 | `npm run screenshots`                     | Retakes the README screenshots from `dist/` (run `npm run build` first).                                          |
+| `npm run icons`                           | Regenerates the favicons and app icons in `public/` from `src/assets/icon.png`.                                   |
 
 ## Editing the content
 
