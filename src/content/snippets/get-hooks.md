@@ -21,7 +21,7 @@ import {
 
 import buildParams from "../buildParams"
 import buildUrl from "../buildUrl"
-import { typedFetch } from "../typedFetch"
+import { request } from "../request"
 import { usersEndpoints } from "./endpoints"
 import { usersKeys } from "./keys"
 import type { GetUserListParams, UserPage } from "./types"
@@ -44,7 +44,7 @@ export const useGetUserList = <TData = UserPage>(
     ...options,
     queryKey: usersKeys.list(query),
     queryFn: ({ signal }) =>
-      typedFetch<UserPage>(buildUrl(usersEndpoints.list, query), { signal }),
+      request<UserPage>(buildUrl(usersEndpoints.list, query), { signal }),
   })
 }
 ```
@@ -55,7 +55,7 @@ export const useGetUserList = <TData = UserPage>(
 import { type UseQueryOptions, useQuery } from "@tanstack/react-query"
 
 import buildUrl from "../buildUrl"
-import { typedFetch } from "../typedFetch"
+import { request } from "../request"
 import { usersEndpoints } from "./endpoints"
 import { usersKeys } from "./keys"
 import type { GetUserParams, User } from "./types"
@@ -74,7 +74,7 @@ export const useGetUser = <TData = User>(
     ...options,
     queryKey: usersKeys.detail(id, params),
     queryFn: ({ signal }) =>
-      typedFetch<User>(buildUrl(usersEndpoints.detail(id!), { ...params }), {
+      request<User>(buildUrl(usersEndpoints.detail(id!), { ...params }), {
         signal,
       }),
     // Combined, never replaced: no id, no request.

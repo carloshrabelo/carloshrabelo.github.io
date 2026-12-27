@@ -2,15 +2,15 @@
 section: utils
 order: 4
 title:
-  pt: "typedFetch"
-  en: "typedFetch"
+  pt: "request"
+  en: "request"
 about:
   pt: "O fetch com o tipo da resposta e erro de verdade: o fetch não rejeita num 404 ou 500, então sem isso o TanStack Query trataria o corpo de erro como dado, e um rollback otimista nunca rodaria. Lança um HttpError com o status e o corpo, devolve undefined numa resposta sem corpo (204) e põe o Content-Type JSON quando há body. Os hooks dos snippets de TanStack usam este."
   en: "fetch with the response type and real errors: fetch doesn't reject on a 404 or 500, so without this TanStack Query would treat an error body as data, and an optimistic rollback would never run. It throws an HttpError with the status and the body, returns undefined for a response with no body (204) and sets the JSON Content-Type when there's a body. The TanStack snippets' hooks use this one."
 tags: [TypeScript, Vitest]
 ---
 
-**`typedFetch.ts`**
+**`request.ts`**
 
 ```ts
 export class HttpError extends Error {
@@ -32,7 +32,7 @@ const parse = (text: string): unknown => {
 }
 
 /** fetch that resolves to the typed body and rejects on HTTP errors. */
-export async function typedFetch<T>(
+export async function request<T>(
   url: string,
   init: RequestInit = {}
 ): Promise<T> {
@@ -50,19 +50,19 @@ export async function typedFetch<T>(
 ```
 
 <details class="tests">
-<summary><code>typedFetch.test.ts</code></summary>
+<summary><code>request.test.ts</code></summary>
 
 ```ts
 import { http, HttpResponse } from "msw"
 import { describe, expect, it } from "vitest"
 
 import { server } from "./setupTests"
-import { HttpError, typedFetch } from "./typedFetch"
+import { HttpError, request } from "./request"
 
-describe("typedFetch", () => {
+describe("request", () => {
   it("resolves to the typed body", async () => {
     server.use(http.get("/api/ping", () => HttpResponse.json({ ok: true })))
-    const body = await typedFetch<{ ok: boolean }>("/api/ping")
+    const body = await request<{ ok: boolean }>("/api/ping")
     expect(body.ok).toBe(true)
   })
 
@@ -72,7 +72,7 @@ describe("typedFetch", () => {
         HttpResponse.json({ message: "Nope" }, { status: 422 })
       )
     )
-    const error = await typedFetch("/api/ping").catch((e: unknown) => e)
+    const error = await request("/api/ping").catch((e: unknown) => e)
     expect(error).toBeInstanceOf(HttpError)
     expect(error).toMatchObject({ status: 422, body: { message: "Nope" } })
   })
@@ -81,20 +81,18 @@ describe("typedFetch", () => {
     server.use(
       http.delete("/api/users/1", () => new HttpResponse(null, { status: 204 }))
     )
-    expect(
-      await typedFetch("/api/users/1", { method: "DELETE" })
-    ).toBeUndefined()
+    expect(await request("/api/users/1", { method: "DELETE" })).toBeUndefined()
   })
 
   it("sends JSON bodies with the JSON Content-Type", async () => {
     let contentType: string | null = null
     server.use(
-      http.post("/api/users", ({ request }) => {
-        contentType = request.headers.get("Content-Type")
+      http.post("/api/users", ({ request: req }) => {
+        contentType = req.headers.get("Content-Type")
         return HttpResponse.json({ id: "1" }, { status: 201 })
       })
     )
-    await typedFetch("/api/users", {
+    await request("/api/users", {
       method: "POST",
       body: JSON.stringify({ name: "Ana" }),
     })

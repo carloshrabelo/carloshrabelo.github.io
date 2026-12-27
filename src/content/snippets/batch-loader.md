@@ -14,7 +14,7 @@ tags: [TypeScript, DataLoader, Performance, Vitest]
 
 ```ts
 import buildUrl from "../buildUrl"
-import { typedFetch } from "../typedFetch"
+import { request } from "../request"
 import { usersEndpoints } from "./endpoints"
 import type { User, UserPage } from "./types"
 
@@ -27,7 +27,7 @@ export async function loadUsers(
   const valid = ids.filter((id) => id.trim())
   if (!valid.length) return ids.map(() => null)
 
-  const { items } = await typedFetch<UserPage>(
+  const { items } = await request<UserPage>(
     buildUrl(usersEndpoints.list, {
       ids: valid.join(","),
       page_size: valid.length,

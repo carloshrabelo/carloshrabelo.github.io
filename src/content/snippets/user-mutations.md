@@ -19,7 +19,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query"
 
-import { typedFetch } from "../typedFetch"
+import { request } from "../request"
 import { usersEndpoints } from "./endpoints"
 import { usersKeys } from "./keys"
 import type { CreateUserRequest, User } from "./types"
@@ -34,7 +34,7 @@ export const useCreateUser = ({ onSuccess, ...options }: Options = {}) => {
   return useMutation({
     ...options,
     mutationFn: (input) =>
-      typedFetch<User>(usersEndpoints.list, {
+      request<User>(usersEndpoints.list, {
         method: "POST",
         body: JSON.stringify(input),
       }),
@@ -61,7 +61,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query"
 
-import { typedFetch } from "../typedFetch"
+import { request } from "../request"
 import { usersEndpoints } from "./endpoints"
 import { usersKeys } from "./keys"
 import type { UpdateUserRequest, User } from "./types"
@@ -82,7 +82,7 @@ export const useUpdateUser = (
   return useMutation({
     ...options,
     mutationFn: (changes) =>
-      typedFetch<User>(usersEndpoints.detail(id), {
+      request<User>(usersEndpoints.detail(id), {
         method: "PATCH",
         body: JSON.stringify(changes),
       }),
