@@ -1,5 +1,6 @@
 ---
 section: tanstack
+group: hooks
 order: 2
 title:
   pt: "useGetUserList e useGetUser"

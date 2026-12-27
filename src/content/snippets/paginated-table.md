@@ -1,5 +1,6 @@
 ---
 section: tanstack
+group: hooks
 order: 4
 title:
   pt: "useUsersTable"

@@ -48,6 +48,8 @@ const education = defineCollection({
 const projects = defineCollection({
   loader: glob({ pattern: "**/*.{yaml,yml}", base: "./src/content/projects" }),
   schema: z.object({
+    /** Optional subsection inside the section; consecutive snippets of one group are shown together. */
+    group: z.enum(["hooks"]).optional(),
     order: z.number(),
     title: localized(z.string()),
     about: localized(z.string()),
@@ -82,6 +84,8 @@ const snippets = defineCollection({
   schema: z.object({
     /** Page section, in the order of `snippetSections` (src/i18n/ui.ts). */
     section: z.enum(["utils", "tanstack", "tests"]),
+    /** Optional subsection inside the section; consecutive snippets of one group are shown together. */
+    group: z.enum(["hooks"]).optional(),
     order: z.number(),
     title: localized(z.string()),
     about: localized(z.string()),

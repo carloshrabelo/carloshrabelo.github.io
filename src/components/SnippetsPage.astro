@@ -18,13 +18,31 @@ const entries = await Promise.all(
     .toSorted((a, b) => a.data.order - b.data.order)
     .map(async (entry) => ({ entry, Content: (await render(entry)).Content }))
 )
+type Entry = (typeof entries)[number]
+/** Consecutive snippets of one group form a block; the rest are blocks of their own group (none). */
+const toBlocks = (snippets: Entry[]) =>
+  snippets.reduce<
+    { group?: string; id?: string; title?: string; snippets: Entry[] }[]
+  >((blocks, item) => {
+    const group = item.entry.data.group
+    const last = blocks.at(-1)
+    if (last && last.group === group) last.snippets.push(item)
+    else
+      blocks.push({
+        group,
+        id: group && `${item.entry.data.section}-${group}`,
+        title: group && t(`snippets.group.${group}`),
+        snippets: [item],
+      })
+    return blocks
+  }, [])
 const sections = snippetSections
   .map((key) => ({
     key,
     title: t(`snippets.${key}`),
-    snippets: entries.filter(({ entry }) => entry.data.section === key),
+    blocks: toBlocks(entries.filter(({ entry }) => entry.data.section === key)),
   }))
-  .filter((section) => section.snippets.length > 0)
+  .filter((section) => section.blocks.length > 0)
 ---
 
 <BaseLayout
@@ -45,11 +63,28 @@ const sections = snippetSections
             {section.title}
           </a>
           <ul>
-            {section.snippets.map(({ entry }) => (
-              <li>
-                <a href={`#${entry.id}`}>{localize(entry.data.title, lang)}</a>
-              </li>
-            ))}
+            {section.blocks.flatMap((block) => {
+              const items = block.snippets.map(({ entry }) => (
+                <li>
+                  <a href={`#${entry.id}`}>
+                    {localize(entry.data.title, lang)}
+                  </a>
+                </li>
+              ))
+              // A subsection shows only its label until the reader is inside it.
+              return block.group
+                ? [
+                    <li class="toc-subsection-item" data-expanded="false">
+                      <a class="toc-subsection" href={`#${block.id}`}>
+                        {block.title}
+                      </a>
+                      <div class="toc-sub-wrap">
+                        <ul class="toc-sub">{items}</ul>
+                      </div>
+                    </li>,
+                  ]
+                : items
+            })}
           </ul>
         </li>
       ))}
@@ -66,35 +101,50 @@ const sections = snippetSections
         <h2 class="group-title" id={section.key}>
           {section.title}
         </h2>
-        {section.snippets.map(({ entry, Content }) => (
-          <article class="snippet" id={entry.id}>
-            <h3>
-              <a href={`#${entry.id}`}>{localize(entry.data.title, lang)}</a>
-            </h3>
-            <p>{localize(entry.data.about, lang)}</p>
-            <div class="meta">
-              <div class="badges">
-                {entry.data.tags.map((tag) => (
-                  <Badge>{tag}</Badge>
-                ))}
+        {section.blocks.map((block) => {
+          const snippets = block.snippets
+          // Inside a subsection the snippet titles go one level down.
+          const Heading = block.group ? "h4" : "h3"
+          const list = snippets.map(({ entry, Content }) => (
+            <article class="snippet" id={entry.id}>
+              <Heading>
+                <a href={`#${entry.id}`}>{localize(entry.data.title, lang)}</a>
+              </Heading>
+              <p>{localize(entry.data.about, lang)}</p>
+              <div class="meta">
+                <div class="badges">
+                  {entry.data.tags.map((tag) => (
+                    <Badge>{tag}</Badge>
+                  ))}
+                </div>
+                {entry.data.source && (
+                  <a
+                    class="source"
+                    href={entry.data.source}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {t("snippet.source")}{" "}
+                    <Icon name="externalLink" class="link-icon" />
+                  </a>
+                )}
               </div>
-              {entry.data.source && (
-                <a
-                  class="source"
-                  href={entry.data.source}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {t("snippet.source")}{" "}
-                  <Icon name="externalLink" class="link-icon" />
-                </a>
-              )}
-            </div>
-            <div class="code">
-              <Content />
-            </div>
-          </article>
-        ))}
+              <div class="code">
+                <Content />
+              </div>
+            </article>
+          ))
+          return block.group ? (
+            <section class="subgroup" aria-labelledby={block.id}>
+              <h3 class="subgroup-title" id={block.id}>
+                {block.title}
+              </h3>
+              {list}
+            </section>
+          ) : (
+            list
+          )
+        })}
       </section>
     ))}
   </div>
@@ -117,7 +167,27 @@ const sections = snippetSections
       (a) => [a.hash.slice(1), a]
     )
   )
-  const snippets = [...document.querySelectorAll<HTMLElement>(".snippet")]
+  const snippets = [
+    ...document.querySelectorAll<HTMLElement>(".snippet, .subgroup-title"),
+  ]
+  const subsections = [
+    ...document.querySelectorAll<HTMLElement>(".toc-subsection-item"),
+  ]
+  /** Expands the subsection that holds the current link (its label included) and collapses the rest. */
+  const expandSubsections = (current: HTMLAnchorElement | null) => {
+    for (const item of subsections)
+      item.dataset.expanded = String(Boolean(current && item.contains(current)))
+  }
+  /** Scrolls the link's row so the link sits in the middle. */
+  const center = (link: HTMLAnchorElement) => {
+    const bar = link.closest<HTMLElement>(".toc-group > ul")
+    if (!bar) return
+    const offset =
+      link.getBoundingClientRect().left - bar.getBoundingClientRect().left
+    bar.scrollTo({
+      left: bar.scrollLeft + offset - (bar.clientWidth - link.offsetWidth) / 2,
+    })
+  }
   const markCurrent = () => {
     // The current snippet is the last one whose top passed under the sticky links.
     const line = (toc?.getBoundingClientRect().bottom ?? 0) + 24
@@ -128,21 +198,20 @@ const sections = snippetSections
       if (id === current) {
         if (link.getAttribute("aria-current") === "true") continue
         link.setAttribute("aria-current", "true")
-        const bar = link.closest("ul")
-        if (bar) {
-          const offset =
-            link.getBoundingClientRect().left - bar.getBoundingClientRect().left
-          bar.scrollTo({
-            left:
-              bar.scrollLeft +
-              offset -
-              (bar.clientWidth - link.offsetWidth) / 2,
+        expandSubsections(link)
+        center(link)
+        // A subsection that just opened is still growing: center again when it ends.
+        link
+          .closest(".toc-subsection-item")
+          ?.querySelector(".toc-sub-wrap")
+          ?.addEventListener("transitionend", () => center(link), {
+            once: true,
           })
-        }
       } else link.removeAttribute("aria-current")
     }
+    if (!current || !links.has(current)) expandSubsections(null)
     // Rows without the current snippet go back to their start.
-    for (const row of document.querySelectorAll<HTMLElement>(".toc-group ul"))
+    for (const row of document.querySelectorAll<HTMLElement>(".toc-group > ul"))
       if (!row.querySelector('[aria-current="true"]')) row.scrollTo({ left: 0 })
   }
   let frame = 0
@@ -330,7 +399,7 @@ const sections = snippetSections
     font-weight: 700;
   }
   .toc a,
-  .snippet h3 a {
+  .snippet :is(h3, h4) a {
     color: var(--color-primary-text);
   }
   .toc a:hover {
@@ -369,15 +438,15 @@ const sections = snippetSections
         0 1px 3px rgba(0, 0, 0, 0.12);
     }
   }
-  .snippet h3 {
+  .snippet :is(h3, h4) {
     font-size: 1.5em;
     font-weight: 850;
     letter-spacing: -0.01em;
   }
-  .snippet h3 a {
+  .snippet :is(h3, h4) a {
     color: inherit;
   }
-  .snippet h3 a:hover {
+  .snippet :is(h3, h4) a:hover {
     color: var(--color-primary-text);
   }
   .snippet > p {
@@ -404,6 +473,81 @@ const sections = snippetSections
     scroll-margin-top: calc(
       var(--topbar-height) + var(--toc-height, 4rem) + 1rem
     );
+  }
+  /* A subsection: its label, then its snippets, set off by a line on the left. */
+  .subgroup {
+    display: grid;
+    gap: 1.5rem;
+    min-width: 0;
+    padding-left: 1rem;
+    border-left: 3px solid var(--color-divider);
+  }
+  .subgroup-title {
+    margin: 0 0 -0.5rem;
+    font-size: 0.9375em;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-muted-strong);
+    scroll-margin-top: calc(
+      var(--topbar-height) + var(--toc-height, 4rem) + 1rem
+    );
+  }
+  .toc .toc-subsection {
+    font-size: 0.6875em;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-muted-strong);
+  }
+  .toc .toc-subsection-item {
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+    margin-left: 0.25rem;
+    padding-left: 0.5rem;
+    border-left: 1px solid var(--color-divider);
+  }
+  .toc-sub {
+    display: flex;
+    gap: 0.125rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* The links open sideways: the column grows from 0fr to 1fr. */
+  .toc-sub-wrap {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .toc-sub {
+    min-width: 0;
+    overflow: hidden;
+  }
+  /* Collapsed: only the label shows, and its links leave the tab order. */
+  .toc-subsection-item[data-expanded="false"] .toc-sub-wrap {
+    grid-template-columns: 0fr;
+  }
+  .toc-subsection-item[data-expanded="false"] .toc-sub {
+    visibility: hidden;
+  }
+  .toc-subsection::after {
+    content: " −";
+  }
+  .toc-subsection-item[data-expanded="false"] .toc-subsection::after {
+    content: " +";
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .toc-sub-wrap {
+      transition: grid-template-columns 0.3s ease;
+    }
+    .toc-sub {
+      transition: visibility 0s;
+    }
+    /* Stays visible while it closes, then leaves the tab order. */
+    .toc-subsection-item[data-expanded="false"] .toc-sub {
+      transition-delay: 0.3s;
+    }
   }
   .meta {
     display: flex;

@@ -1,5 +1,6 @@
 ---
 section: tanstack
+group: hooks
 order: 3
 title:
   pt: "useInfiniteUserList"

@@ -1,5 +1,6 @@
 ---
 section: tanstack
+group: hooks
 order: 5
 title:
   pt: "useCacheUsers"
