@@ -1,17 +1,17 @@
 ---
-title: "Patterns for an admin panel's API"
+title: "Patterns for an API with TanStack Query"
 description: "Mutation hooks that accept TanStack's options without losing their cache logic, helpers that update details and lists at once, and bulk edits that survive partial failures."
 date: 2026-12-27
 tags: [TanStack Query, Architecture, TypeScript]
 ---
 
-An admin panel is almost all tables and forms: list users, edit one, deactivate many, change roles in bulk. Each action touches data shown in several places at once, like the table row, the details page and the counter at the top. These are the patterns I use to keep it all in sync without needless refetching.
+Much of a front end is tables and forms: list users, edit one, deactivate many, change roles in bulk. Each action touches data shown in several places at once, like the table row, the details page and the counter at the top. These are the patterns I use to keep it all in sync without needless refetching.
 
 ## One folder per domain, aggregated at the root
 
 ```
-api/admin/
-  const.ts          BASE = "/admin/v2"
+api/
+  const.ts          BASE = "/api/v2"
   endpoints.ts      combines each domain's endpoints
   keys.ts           combines each domain's keys
   users/
@@ -35,14 +35,14 @@ export const usersEndpoints = {
 } as const
 
 // endpoints.ts
-export const adminEndpoints = {
+export const apiEndpoints = {
   users: usersEndpoints,
   teams: teamsEndpoints,
   audit: auditEndpoints,
 } as const
 ```
 
-Keys follow the same tree, with a common prefix (`["admin"]`) that lets the whole panel's cache be cleared when the session switches account. Each test sits next to the hook it tests.
+Keys follow the same tree, with a common prefix (`["api"]`) that lets the whole cache be cleared at once when the session switches account. Each test sits next to the hook it tests.
 
 ## Mutation hooks that take options without losing the cache
 

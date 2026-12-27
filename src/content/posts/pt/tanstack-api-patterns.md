@@ -1,17 +1,17 @@
 ---
-title: "Padrões para a API de um painel de administração"
+title: "Padrões para a API com TanStack Query"
 description: "Hooks de mutação que aceitam as opções do TanStack sem perder a lógica de cache, helpers que atualizam detalhe e listas de uma vez, e edição em massa que sobrevive a falhas parciais."
 date: 2026-12-27
 tags: [TanStack Query, Arquitetura, TypeScript]
 ---
 
-Um painel de administração é quase só tabela e formulário: listar usuários, editar um, desativar vários, trocar papéis em massa. Cada ação mexe em dados que aparecem em vários lugares ao mesmo tempo, como a linha da tabela, a página de detalhe e o contador no topo. Estes são os padrões que uso para que tudo continue em sincronia sem refazer buscas à toa.
+Boa parte de um front-end é tabela e formulário: listar usuários, editar um, desativar vários, trocar papéis em massa. Cada ação mexe em dados que aparecem em vários lugares ao mesmo tempo, como a linha da tabela, a página de detalhe e o contador no topo. Estes são os padrões que uso para que tudo continue em sincronia sem refazer buscas à toa.
 
 ## Uma pasta por domínio, agregada na raiz
 
 ```
-api/admin/
-  const.ts          BASE = "/admin/v2"
+api/
+  const.ts          BASE = "/api/v2"
   endpoints.ts      junta os endpoints de cada domínio
   keys.ts           junta as chaves de cada domínio
   users/
@@ -35,14 +35,14 @@ export const usersEndpoints = {
 } as const
 
 // endpoints.ts
-export const adminEndpoints = {
+export const apiEndpoints = {
   users: usersEndpoints,
   teams: teamsEndpoints,
   audit: auditEndpoints,
 } as const
 ```
 
-As chaves seguem a mesma árvore, com um prefixo comum (`["admin"]`) que permite limpar todo o cache do painel quando a sessão troca de conta. Cada teste fica ao lado do hook que testa.
+As chaves seguem a mesma árvore, com um prefixo comum (`["api"]`) que permite limpar todo o cache de uma vez quando a sessão troca de conta. Cada teste fica ao lado do hook que testa.
 
 ## Hooks de mutação que aceitam opções sem perder o cache
 
