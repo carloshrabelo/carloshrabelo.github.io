@@ -115,6 +115,12 @@ Se a mudança altera o visual de propósito, regrave os snapshots com
 confira as imagens em `tests/e2e/__screenshots__/` e atualize as screenshots
 do README com `npm run build && npm run screenshots`.
 
+## Commits
+
+As mensagens seguem o [Conventional Commits](https://www.conventionalcommits.org/), conferidas
+pelo commitlint no hook `commit-msg` (instalado pelo `npm install`). O assunto é em português e
+começa com letra minúscula: `feat(cv): adiciona …`, `fix(seo): …`, `docs: …`.
+
 ## Publicação
 
 O trabalho é feito numa branch e levado para a `main` com merge local
