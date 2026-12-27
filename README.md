@@ -59,7 +59,7 @@ Para editar o conteúdo, veja [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Publicação
 
-Cada push no branch `master` dispara `.github/workflows/deploy.yml`, que valida,
+Cada push no branch `main` dispara `.github/workflows/deploy.yml`, que valida,
 gera o site e publica no GitHub Pages. Pull requests e outros branches rodam
 `.github/workflows/ci.yml`.
 

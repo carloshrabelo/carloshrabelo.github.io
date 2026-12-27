@@ -3,7 +3,7 @@ name: Deploy
 # Requires Settings → Pages → Build and deployment → Source: "GitHub Actions".
 on:
   push:
-    branches: [master]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
