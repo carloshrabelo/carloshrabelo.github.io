@@ -2,6 +2,7 @@
 import { getCollection } from "astro:content"
 import BaseLayout from "../layouts/BaseLayout.astro"
 import ResumeHeader from "./ResumeHeader.astro"
+import DownloadCvFab from "./DownloadCvFab.astro"
 import Section from "./Section.astro"
 import Entry from "./Entry.astro"
 import Period from "./Period.astro"
@@ -92,6 +93,7 @@ const projects = (await getCollection("projects")).sort(
       </Section>
     </div>
   </div>
+  <DownloadCvFab lang={lang} />
 </BaseLayout>
 
 <style>

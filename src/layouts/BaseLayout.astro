@@ -2,7 +2,8 @@
 import TopBar from "../components/TopBar.astro"
 import Sidebar from "../components/Sidebar.astro"
 import Nav from "../components/Nav.astro"
-import { githubUrl, linkedinUrl, profile } from "../data/profile"
+import { githubUrl, linkedinUrl, profile, sourceCodeUrl } from "../data/profile"
+import { routes, type PageKey } from "../i18n/routes"
 import { defaultLang, languages, type Lang } from "../i18n/ui"
 import { useTranslations } from "../i18n/utils"
 import "../styles/global.css"
@@ -11,17 +12,19 @@ interface Props {
   lang: Lang
   title: string
   description?: string
+  /** Which page this is; drives canonical, hreflang, the language switcher and the nav. */
+  page?: PageKey
   /** Skip canonical/hreflang/JSON-LD (e.g. 404). */
   noindex?: boolean
 }
 
-const { lang, title, description, noindex = false } = Astro.props
+const { lang, title, description, page = "home", noindex = false } = Astro.props
 const t = useTranslations(lang)
 const site = t("site.title")
 const fullTitle = `${title} | ${site}`
 const metaDescription = description ?? t("site.description")
 const htmlLang = languages[lang].htmlLang
-const canonical = new URL(languages[lang].path, Astro.site)
+const canonical = new URL(routes[page][lang], Astro.site)
 const ogImage = new URL("/og-image.png", Astro.site)
 
 const personJsonLd = {
@@ -68,17 +71,17 @@ const personJsonLd = {
       <>
         <link rel="canonical" href={canonical.href} />
         <meta property="og:url" content={canonical.href} />
-        {Object.entries(languages).map(([, { htmlLang: hreflang, path }]) => (
+        {(Object.keys(languages) as Lang[]).map((code) => (
           <link
             rel="alternate"
-            hreflang={hreflang}
-            href={new URL(path, Astro.site).href}
+            hreflang={languages[code].htmlLang}
+            href={new URL(routes[page][code], Astro.site).href}
           />
         ))}
         <link
           rel="alternate"
           hreflang="x-default"
-          href={new URL(languages[defaultLang].path, Astro.site).href}
+          href={new URL(routes[page][defaultLang], Astro.site).href}
         />
         <script
           type="application/ld+json"
@@ -90,7 +93,7 @@ const personJsonLd = {
     {
       /* Same behaviour as the old site: English browsers land on the English version,
          unless the visitor picked a language before (see LanguageSwitcher). */
-      lang === defaultLang && !noindex && <script is:inline>
+      lang === defaultLang && page === "home" && !noindex && <script is:inline>
         try {
           const chosen = localStorage.getItem("lang")
           const browser =
@@ -110,15 +113,30 @@ const personJsonLd = {
       {lang === "en" ? "Skip to content" : "Pular para o conteúdo"}
     </a>
     <div class="app">
-      <TopBar lang={lang} />
+      <TopBar lang={lang} page={page} />
       <Sidebar lang={lang} />
-      <Nav lang={lang} />
+      <Nav lang={lang} page={page} />
       <main class="container" id="main">
         <slot />
+        <footer class="footer">
+          <a href={sourceCodeUrl} target="_blank" rel="noopener noreferrer">
+            {t("source.code")}
+          </a>
+        </footer>
       </main>
     </div>
 
     <style>
+      .footer {
+        padding: 1.5rem var(--padding) 0.5rem;
+        text-align: center;
+        font-size: 0.875rem;
+      }
+      @media print {
+        .footer {
+          display: none;
+        }
+      }
       .container {
         margin-top: var(--topbar-height);
         margin-left: calc(var(--aside-width) + var(--nav-width));

@@ -51,4 +51,26 @@ const projects = defineCollection({
   }),
 })
 
-export const collections = { experience, education, projects }
+const personalProjects = defineCollection({
+  loader: glob({
+    pattern: "**/*.{yaml,yml}",
+    base: "./src/content/personal-projects",
+  }),
+  schema: ({ image }) =>
+    z.object({
+      order: z.number(),
+      title: localized(z.string()),
+      about: localized(z.string()),
+      description: localized(z.array(z.string())).optional(),
+      /** Live site / demo. */
+      url: z.url().optional(),
+      /** Source code. */
+      repository: z.url().optional(),
+      technologies: z.array(z.string()).default([]),
+      /** Screenshot, path relative to the YAML file. */
+      image: image().optional(),
+      imageAlt: localized(z.string()).optional(),
+    }),
+})
+
+export const collections = { experience, education, projects, personalProjects }

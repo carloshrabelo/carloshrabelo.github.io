@@ -5,6 +5,7 @@
   --color-text: #000;
   --color-link: #576674;
   --color-primary: #0abde3;
+  --color-primary-dark: #0899b8;
   --color-divider: rgba(0, 0, 0, 0.2);
 
   --font-body: "Nunito Sans", Roboto, OpenSansRegular, Arial, sans-serif;
@@ -15,7 +16,7 @@
   --aside-width: 300px;
 
   --nav-bg: #576574;
-  --nav-color: #c8d6e5;
+  --nav-color: #e8eef4;
   --nav-color-hover: #fff;
   --nav-width: 6rem;
 
