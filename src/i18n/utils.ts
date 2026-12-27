@@ -1,13 +1,9 @@
 import { defaultLang, languages, ui, type Lang, type UIKey } from "./ui"
 
-export function isLang(value: string | undefined): value is Lang {
-  return value !== undefined && value in languages
-}
-
-/** Language from the URL path: "/en/…" → "en", anything else → default. */
+/** Language from the URL path: "/pt/…" → "pt-br", anything else → default. */
 export function getLangFromUrl(url: URL): Lang {
   const [, first] = url.pathname.split("/")
-  return isLang(first) ? first : defaultLang
+  return first === "pt" ? "pt-br" : defaultLang
 }
 
 export function useTranslations(lang: Lang) {
@@ -32,11 +28,16 @@ export function localize<T>(
  * Formats a "YYYY-MM" date as "outubro 2022" / "October 2022",
  * or only the year when `short` is set. Capitalization is done in CSS.
  */
-export function formatMonth(date: string, lang: Lang, short = false): string {
+export function formatMonth(
+  date: string,
+  lang: Lang,
+  short = false,
+  monthStyle: "long" | "short" = "long"
+): string {
   const [year, month] = date.split("-").map(Number)
   if (short) return String(year)
   const monthName = new Intl.DateTimeFormat(languages[lang].htmlLang, {
-    month: "long",
+    month: monthStyle,
     timeZone: "UTC",
   }).format(new Date(Date.UTC(year, month - 1, 1)))
   return `${monthName} ${year}`
@@ -49,12 +50,13 @@ export function formatMonth(date: string, lang: Lang, short = false): string {
 export function formatPeriod(
   { start, end }: { start: string; end?: string | null },
   lang: Lang,
-  short = false
+  short = false,
+  monthStyle: "long" | "short" = "long"
 ): string {
-  const from = formatMonth(start, lang, short)
+  const from = formatMonth(start, lang, short, monthStyle)
   if (end === null) return from
   const to = end
-    ? formatMonth(end, lang, short)
+    ? formatMonth(end, lang, short, monthStyle)
     : useTranslations(lang)("present")
-  return `${from} - ${to}`
+  return `${from} – ${to}`
 }

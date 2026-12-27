@@ -1,8 +1,9 @@
 # carloshrabelo.dev
 
 Site pessoal e currículo de Carlos Henrique Rabelo de Oliveira, publicado em
-[carloshrabelo.dev](https://carloshrabelo.dev) (pt-BR) e
-[carloshrabelo.dev/en/](https://carloshrabelo.dev/en/) (inglês).
+[carloshrabelo.dev](https://carloshrabelo.dev) (inglês, idioma padrão) e
+[carloshrabelo.dev/pt/](https://carloshrabelo.dev/pt/) (pt-BR). As URLs antigas
+(`/en/`, `/en/projects/`, `/projetos/`) redirecionam para as novas.
 
 Feito com [Astro](https://astro.build) + TypeScript: HTML estático pré-renderizado
 nos dois idiomas, CSS puro e só alguns bytes de JavaScript (seleção de idioma e
@@ -45,7 +46,7 @@ src/
   i18n/               # textos da interface e helpers de idioma/datas
   components/         # componentes .astro
   layouts/            # layout base (SEO, cabeçalho, barra lateral, navegação)
-  pages/              # / e /en/ (currículo), /projetos/ e /en/projects/, 404
+  pages/              # / e /pt/ (currículo), /projects/ e /pt/projetos/, 404
   styles/             # tokens e estilos globais
 integrations/         # integração Astro que gera os PDFs do CV
 public/               # arquivos servidos como estão (CNAME, ícones, og-image…)

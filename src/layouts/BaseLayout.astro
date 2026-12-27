@@ -100,8 +100,8 @@ const personJsonLd = {
     )}
 
     {
-      /* Same behaviour as the old site: English browsers land on the English version,
-         unless the visitor picked a language before (see LanguageSwitcher). */
+      /* Portuguese browsers land on the Portuguese version, unless the visitor
+         picked a language before (see LanguageSwitcher). */
       lang === defaultLang && page === "home" && !noindex && <script is:inline>
         try {
           const chosen = localStorage.getItem("lang")
@@ -109,8 +109,8 @@ const personJsonLd = {
             (navigator.languages && navigator.languages[0]) ||
             navigator.language ||
             ""
-          if (chosen ? chosen === "en" : browser.indexOf("en") !== -1)
-            location.replace("/en/")
+          if (chosen ? chosen === "pt-br" : /^pt\b/i.test(browser))
+            location.replace("/pt/")
         } catch {
           /* storage unavailable: stay on the default language */
         }

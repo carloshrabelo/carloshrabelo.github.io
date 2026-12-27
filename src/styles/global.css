@@ -108,7 +108,8 @@ strong {
 @media print {
   html,
   body {
-    font-size: 9pt;
+    font-size: 8.75pt;
+    line-height: 1.36;
   }
   ul {
     padding: 0;

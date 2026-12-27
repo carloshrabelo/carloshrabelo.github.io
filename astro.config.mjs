@@ -8,23 +8,25 @@ export default defineConfig({
   trailingSlash: "ignore",
   // Keep selector specificity identical to plain class selectors.
   scopedStyleStrategy: "where",
-  i18n: {
-    locales: ["pt-br", "en"],
-    defaultLocale: "pt-br",
-    routing: { prefixDefaultLocale: false },
+  // English at the root, Portuguese under /pt/ (see src/i18n/routes.ts).
+  // Old URLs from when Portuguese was the default keep working.
+  redirects: {
+    "/en": "/",
+    "/en/projects": "/projects/",
+    "/projetos": "/pt/projetos/",
   },
   integrations: [
     // Keep the file names in sync with `cvPdf` in src/data/profile.ts.
     cvPdf({
       pages: [
-        { path: "/", file: "carlos-henrique-rabelo-cv-pt.pdf" },
-        { path: "/en/", file: "carlos-henrique-rabelo-cv-en.pdf" },
+        { path: "/", file: "carlos-henrique-rabelo-cv-en.pdf" },
+        { path: "/pt/", file: "carlos-henrique-rabelo-cv-pt.pdf" },
       ],
     }),
     sitemap({
       i18n: {
-        defaultLocale: "pt-br",
-        locales: { "pt-br": "pt-BR", en: "en" },
+        defaultLocale: "en",
+        locales: { en: "en", pt: "pt-BR" },
       },
     }),
   ],

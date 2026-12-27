@@ -1,7 +1,7 @@
 company: "Wunderman Thompson Commerce & Technology"
 role:
   pt: "Engenheiro Front-End"
-  en: "Front-end engineer"
+  en: "Front-End Engineer"
 start: "2022-10"
 end: "2023-10"
 description:
@@ -12,12 +12,8 @@ description:
 technologies:
   - "SASS"
   - "JavaScript"
-  - "JQuery"
+  - "jQuery"
   - "Handlebars"
   - "Bootstrap"
-  - "Vanilla JS"
   - "Jest"
-  - "NodeJS"
-  - "Git"
-  - "Jira"
-  - "Agile"
+  - "Node.js"

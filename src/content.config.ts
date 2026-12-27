@@ -22,6 +22,10 @@ const experience = defineCollection({
     start: yearMonth,
     /** Omit for the current job. */
     end: yearMonth.optional(),
+    /** Client the work was done for, when hired through a consultancy. */
+    client: z.string().optional(),
+    /** City / work model, e.g. "Lisbon (Hybrid)". */
+    location: localized(z.string()).optional(),
     /** Each item may contain inline Markdown links: [text](https://…) */
     description: localized(z.array(z.string())).optional(),
     technologies: z.array(z.string()).default([]),
