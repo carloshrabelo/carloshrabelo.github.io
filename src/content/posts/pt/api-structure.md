@@ -12,22 +12,23 @@ Em um app que conversa com vários serviços de backend, a pergunta "onde fica a
 ```
 api/
   users/
-    constants.ts      paginação padrão dos endpoints
-    endpoints.ts      caminhos dos endpoints, por recurso
-    types.ts          tipos vindos do schema OpenAPI
-    index.ts          só o que é público: hooks e tipos
-    useGetUsers/      buscar (com loading e erro)
-    usePostUser/      criar
-    usePatchUser/     editar
-    useSelectUser/    ler do cache, sem loading
+    endpoints.ts          caminhos, sem query string
+    keys.ts               fábrica de chaves de query
+    types.ts              apelidos do schema OpenAPI
+    index.ts              a superfície pública do recurso
+    useGetUserList.ts     buscar (com loading e erro), teste ao lado
+    useCreateUser.ts      criar
+    useUpdateUser.ts      editar
+    useSelectUser.ts      ler do cache, sem loading
 ```
 
 Cada arquivo tem um papel:
 
-- **`endpoints.ts`** guarda os caminhos num objeto agrupado por recurso (`endpoints.users.list`, `endpoints.users.detail(id)`). Eles viram o primeiro item das [chaves de query](/pt/blog/query-keys/) e a URL das mutações, então buscar, editar e invalidar nunca divergem.
+- **`endpoints.ts`** guarda só os caminhos (`usersEndpoints.list`, `usersEndpoints.detail(id)`). Hooks e mocks importam os mesmos, então um caminho mudado não deixa os dois fora de sincronia.
+- **`keys.ts`** é a fábrica de chaves: semânticas e hierárquicas, nunca uma URL (os motivos estão em [uma convenção para hooks de API](/pt/blog/api-hooks-convention/)).
 - **`types.ts`** não define tipos à mão: dá nomes curtos aos tipos gerados do schema OpenAPI do serviço (`type User = components["schemas"]["User"]`). Quando o backend muda um campo, o TypeScript aponta todos os lugares afetados.
 - **`index.ts`** exporta só hooks e tipos. O resto (como a URL é montada, o loader, os helpers) fica dentro da pasta e pode mudar sem quebrar quem usa.
-- **Uma pasta por hook**, com o nome do método HTTP: `useGet*`, `usePost*`, `usePatch*`, `useDelete*`. Pelo nome já se sabe o que o hook faz e qual endpoint chama.
+- **Um arquivo por hook**, com o teste ao lado. O nome diz a ação, de uma lista fechada de verbos: `useGet*`, `useCreate*`, `useUpdate*`, `useDelete*`.
 
 ## Tipos gerados, não escritos
 
@@ -43,7 +44,7 @@ O [openapi-typescript](https://openapi-ts.dev/) lê o `openapi.yaml` do serviço
 import type { components } from "../../__generated__/users"
 
 export type User = components["schemas"]["User"]
-export type GetUsersResponse = components["schemas"]["UserPage"]
+export type UserPage = components["schemas"]["UserPage"]
 ```
 
 O ganho não é só autocomplete: o contrato passa a ser verificado. Um campo renomeado no backend vira erro de compilação, e não um `undefined` em produção.

@@ -17,9 +17,9 @@ api/
   users/
     endpoints.ts  keys.ts  types.ts  index.ts
     useGetUser.ts       useGetUser.test.ts
-    usePatchUser.ts     usePatchUser.test.ts
-    useBulkPatchUsers.ts
-    useUsersCache.ts
+    useUpdateUser.ts     useUpdateUser.test.ts
+    useBulkUpdateUsers.ts
+    useCacheUsers.ts
   teams/
   audit/
 ```
@@ -35,18 +35,18 @@ export const usersEndpoints = {
 } as const
 
 // endpoints.ts
-export const apiEndpoints = {
+export const api = {
   users: usersEndpoints,
   teams: teamsEndpoints,
   audit: auditEndpoints,
 } as const
 ```
 
-Keys follow the same tree, with a common prefix (`["api"]`) that lets the whole cache be cleared at once when the session switches account. Each test sits next to the hook it tests.
+Keys come from one factory per resource (`usersKeys`), hierarchical and URL-free; the reasons are in [one convention for API hooks](/blog/api-hooks-convention/). Each test sits next to the hook it tests.
 
 ## Mutation hooks that take options without losing the cache
 
-Callers of `usePatchUser` sometimes need to react to the result: close a modal, show a toast, log an event. If the hook takes `onSuccess` and `onError` and just passes them to `useMutation`, the caller's callback **replaces** the hook's cache logic. The fix is to accept TanStack's options, minus `mutationFn`, and **compose** the callbacks: the hook's first, then the caller's.
+Callers of `useUpdateUser` sometimes need to react to the result: close a modal, show a toast, log an event. If the hook takes `onSuccess` and `onError` and just passes them to `useMutation`, the caller's callback **replaces** the hook's cache logic. The fix is to accept TanStack's options, minus `mutationFn`, spread them **before** the hook's config (so nothing the hook owns can be overridden) and **compose** the callbacks: the hook's first, then the caller's.
 
 ```ts
 type Options = Omit<
@@ -54,21 +54,22 @@ type Options = Omit<
   "mutationFn"
 >
 
-export function usePatchUser(
+export function useUpdateUser(
   id: string,
   { onMutate, onError, onSettled, ...options }: Options = {}
 ) {
   const queryClient = useQueryClient()
-  const { updateUser, syncLists } = useUsersCache()
+  const { updateUser, syncLists } = useCacheUsers()
 
   return useMutation({
+    ...options, // before: hook-owned fields can't be overridden
     mutationFn: (changes) =>
       request<User>(usersEndpoints.detail(id), {
         method: "PATCH",
         body: JSON.stringify(changes),
       }),
     onMutate: async (changes) => {
-      await queryClient.cancelQueries({ queryKey: usersKeys.all })
+      await queryClient.cancelQueries({ queryKey: usersKeys.detail(id) })
       const previous = queryClient.getQueryData<User>(usersKeys.detail(id))
       updateUser({ id, ...changes }) // optimistic
       await onMutate?.(changes)
@@ -82,19 +83,18 @@ export function usePatchUser(
       if (user) syncLists([user])
       onSettled?.(user, error, changes, previous)
     },
-    ...options,
   })
 }
 ```
 
-Callers get TanStack's full interface (`usePatchUser(id, { onSuccess: closeModal })`), and the cache stays right whatever they pass.
+Callers get TanStack's full interface (`useUpdateUser(id, { onSuccess: closeModal })`), and the cache stays right whatever they pass.
 
 ## One cache helper per resource
 
 An edited user shows up on the details page (sometimes in more than one variant, with and without roles) and in every list already loaded, any filter and page. Rather than scattering `setQueryData` across hooks, I gather those updates in a helper:
 
 ```ts
-export function useUsersCache() {
+export function useCacheUsers() {
   const queryClient = useQueryClient()
 
   /** Updates the detail in every variant (exact: false matches keys with parameters). */
@@ -111,7 +111,7 @@ export function useUsersCache() {
   const syncLists = useCallback(
     (updated: User[]) => {
       const byId = new Map(updated.map((user) => [user.id, user]))
-      queryClient.setQueriesData<Page<User>>(
+      queryClient.setQueriesData<UserPage>(
         { queryKey: usersKeys.lists(), exact: false },
         (page) =>
           page

@@ -37,7 +37,7 @@ export const userLoader = new DataLoader<string, User | null>(
       ids: valid.join(","),
       size: String(valid.length),
     })
-    const response = await fetch(`${endpoints.users.list}?${params}`)
+    const response = await fetch(`${usersEndpoints.list}?${params}`)
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
     const { items } = (await response.json()) as { items: User[] }
 
@@ -65,7 +65,7 @@ import { queryOptions, useQuery } from "@tanstack/react-query"
 
 export const userQuery = (id: string) =>
   queryOptions({
-    queryKey: [endpoints.users.detail(id)],
+    queryKey: usersKeys.detail(id),
     queryFn: () => userLoader.load(id),
     staleTime: 10 * 60_000,
   })
@@ -88,7 +88,7 @@ export function useSelectUser(id: string) {
     ...userQuery(id),
     initialData: () =>
       queryClient
-        .getQueriesData<{ items: User[] }>({ queryKey: [endpoints.users.list] })
+        .getQueriesData<{ items: User[] }>({ queryKey: usersKeys.lists() })
         .flatMap(([, page]) => page?.items ?? [])
         .find((user) => user.id === id),
   }).data

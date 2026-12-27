@@ -12,22 +12,23 @@ In an app that talks to several backend services, the question "where is the cal
 ```
 api/
   users/
-    constants.ts      default pagination for the endpoints
-    endpoints.ts      endpoint paths, by resource
-    types.ts          types from the OpenAPI schema
-    index.ts          only what is public: hooks and types
-    useGetUsers/      fetch (with loading and errors)
-    usePostUser/      create
-    usePatchUser/     edit
-    useSelectUser/    read from the cache, no loading
+    endpoints.ts          paths, no query string
+    keys.ts               query key factory
+    types.ts              aliases of the OpenAPI schema
+    index.ts              the resource's public surface
+    useGetUserList.ts     fetch (with loading and error), test next to it
+    useCreateUser.ts      create
+    useUpdateUser.ts      edit
+    useSelectUser.ts      read from the cache, no loading
 ```
 
 Each file has one job:
 
-- **`endpoints.ts`** holds the paths in an object grouped by resource (`endpoints.users.list`, `endpoints.users.detail(id)`). They become the first item of the [query keys](/blog/query-keys/) and the mutations' URLs, so fetching, editing and invalidating never drift apart.
+- **`endpoints.ts`** holds only the paths (`usersEndpoints.list`, `usersEndpoints.detail(id)`). Hooks and mocks import the same ones, so a changed path can't leave them out of sync.
+- **`keys.ts`** is the key factory: semantic and hierarchical, never a URL (the reasons are in [one convention for API hooks](/blog/api-hooks-convention/)).
 - **`types.ts`** defines no types by hand: it gives short names to the types generated from the service's OpenAPI schema (`type User = components["schemas"]["User"]`). When the backend changes a field, TypeScript points at every affected place.
 - **`index.ts`** exports only hooks and types. The rest (how the URL is built, the loader, the helpers) stays inside the folder and can change without breaking callers.
-- **One folder per hook**, named after the HTTP method: `useGet*`, `usePost*`, `usePatch*`, `useDelete*`. The name already says what the hook does and which endpoint it calls.
+- **One file per hook**, with its test next to it. The name says the action, from a closed list of verbs: `useGet*`, `useCreate*`, `useUpdate*`, `useDelete*`.
 
 ## Generated types, not written ones
 
@@ -43,7 +44,7 @@ Each file has one job:
 import type { components } from "../../__generated__/users"
 
 export type User = components["schemas"]["User"]
-export type GetUsersResponse = components["schemas"]["UserPage"]
+export type UserPage = components["schemas"]["UserPage"]
 ```
 
 The gain isn't just autocomplete: the contract gets checked. A field renamed in the backend becomes a compile error, not an `undefined` in production.

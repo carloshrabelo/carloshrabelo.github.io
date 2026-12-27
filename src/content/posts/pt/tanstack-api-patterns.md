@@ -17,9 +17,9 @@ api/
   users/
     endpoints.ts  keys.ts  types.ts  index.ts
     useGetUser.ts       useGetUser.test.ts
-    usePatchUser.ts     usePatchUser.test.ts
-    useBulkPatchUsers.ts
-    useUsersCache.ts
+    useUpdateUser.ts     useUpdateUser.test.ts
+    useBulkUpdateUsers.ts
+    useCacheUsers.ts
   teams/
   audit/
 ```
@@ -35,18 +35,18 @@ export const usersEndpoints = {
 } as const
 
 // endpoints.ts
-export const apiEndpoints = {
+export const api = {
   users: usersEndpoints,
   teams: teamsEndpoints,
   audit: auditEndpoints,
 } as const
 ```
 
-As chaves seguem a mesma árvore, com um prefixo comum (`["api"]`) que permite limpar todo o cache de uma vez quando a sessão troca de conta. Cada teste fica ao lado do hook que testa.
+As chaves vêm de uma fábrica por recurso (`usersKeys`), hierárquica e sem URLs; os motivos estão em [uma convenção para hooks de API](/pt/blog/api-hooks-convention/). Cada teste fica ao lado do hook que testa.
 
 ## Hooks de mutação que aceitam opções sem perder o cache
 
-Quem usa `usePatchUser` às vezes precisa reagir ao resultado: fechar um modal, mostrar um aviso, registrar um evento. Se o hook aceitar `onSuccess` e `onError` e simplesmente repassar para o `useMutation`, o callback de quem chama **substitui** a lógica de cache do hook. A solução é aceitar as opções do TanStack, menos o `mutationFn`, e **compor** os callbacks: primeiro o do hook, depois o de quem chamou.
+Quem usa `useUpdateUser` às vezes precisa reagir ao resultado: fechar um modal, mostrar um aviso, registrar um evento. Se o hook aceitar `onSuccess` e `onError` e simplesmente repassar para o `useMutation`, o callback de quem chama **substitui** a lógica de cache do hook. A solução é aceitar as opções do TanStack, menos o `mutationFn`, espalhá-las **antes** da configuração do hook (para nada do hook ser sobrescrito) e **compor** os callbacks: primeiro o do hook, depois o de quem chamou.
 
 ```ts
 type Options = Omit<
@@ -54,21 +54,22 @@ type Options = Omit<
   "mutationFn"
 >
 
-export function usePatchUser(
+export function useUpdateUser(
   id: string,
   { onMutate, onError, onSettled, ...options }: Options = {}
 ) {
   const queryClient = useQueryClient()
-  const { updateUser, syncLists } = useUsersCache()
+  const { updateUser, syncLists } = useCacheUsers()
 
   return useMutation({
+    ...options, // before: hook-owned fields can't be overridden
     mutationFn: (changes) =>
       request<User>(usersEndpoints.detail(id), {
         method: "PATCH",
         body: JSON.stringify(changes),
       }),
     onMutate: async (changes) => {
-      await queryClient.cancelQueries({ queryKey: usersKeys.all })
+      await queryClient.cancelQueries({ queryKey: usersKeys.detail(id) })
       const previous = queryClient.getQueryData<User>(usersKeys.detail(id))
       updateUser({ id, ...changes }) // otimista
       await onMutate?.(changes)
@@ -82,19 +83,18 @@ export function usePatchUser(
       if (user) syncLists([user])
       onSettled?.(user, error, changes, previous)
     },
-    ...options,
   })
 }
 ```
 
-Quem chama ganha a interface completa do TanStack (`usePatchUser(id, { onSuccess: closeModal })`), e o cache continua correto não importa o que seja passado.
+Quem chama ganha a interface completa do TanStack (`useUpdateUser(id, { onSuccess: closeModal })`), e o cache continua correto não importa o que seja passado.
 
 ## Um helper de cache por recurso
 
 Um usuário editado aparece na página de detalhe (às vezes em mais de uma variação, com e sem papéis) e em todas as listas já carregadas, de qualquer filtro e página. Em vez de espalhar `setQueryData` pelos hooks, junto essas atualizações num helper:
 
 ```ts
-export function useUsersCache() {
+export function useCacheUsers() {
   const queryClient = useQueryClient()
 
   /** Atualiza o detalhe em todas as variações (exact: false pega chaves com parâmetros). */
@@ -111,7 +111,7 @@ export function useUsersCache() {
   const syncLists = useCallback(
     (updated: User[]) => {
       const byId = new Map(updated.map((user) => [user.id, user]))
-      queryClient.setQueriesData<Page<User>>(
+      queryClient.setQueriesData<UserPage>(
         { queryKey: usersKeys.lists(), exact: false },
         (page) =>
           page
