@@ -2,13 +2,27 @@
 section: tanstack
 order: 2
 title:
-  pt: "Chaves e queryOptions por recurso"
-  en: "Query keys and queryOptions per resource"
+  pt: "Endpoints e queryOptions por recurso"
+  en: "Endpoints and queryOptions per resource"
 about:
-  pt: "Uma fábrica de chaves por recurso, em níveis (todos → listas → lista com filtros → detalhe), e as buscas declaradas com queryOptions. Assim useQuery, prefetch, setQueryData e invalidateQueries usam a mesma chave, com o tipo dos dados junto, e invalidar users.lists() atualiza todas as listas sem tocar nos detalhes."
-  en: "One key factory per resource, in levels (all → lists → filtered list → detail), and queries declared with queryOptions. useQuery, prefetch, setQueryData and invalidateQueries then share the same key, with its data type, and invalidating users.lists() refreshes every list without touching the details."
+  pt: "Um objeto endpoints por serviço, agrupado por recurso (lista, detalhe, ações). Os mesmos caminhos viram a chave das queries e a URL das mutações, então buscar, editar e invalidar sempre falam do mesmo endereço. Invalidar [endpoints.users.list] atualiza todas as listas, de qualquer filtro e página."
+  en: "One endpoints object per service, grouped by resource (list, detail, actions). The same paths become the queries' keys and the mutations' URLs, so fetching, editing and invalidating always refer to the same address. Invalidating [endpoints.users.list] refreshes every list, any filter and any page."
 tags: [TanStack Query, TypeScript]
 ---
+
+**`endpoints.ts`**
+
+```ts
+const BASE = "/api"
+
+export const endpoints = {
+  users: {
+    list: `${BASE}/users`,
+    detail: (id: string) => `${BASE}/users/${id}`,
+    deactivate: (id: string) => `${BASE}/users/${id}/deactivate`,
+  },
+} as const
+```
 
 **`users.queries.ts`**
 
@@ -16,6 +30,7 @@ tags: [TanStack Query, TypeScript]
 import { keepPreviousData, queryOptions } from "@tanstack/react-query"
 
 import buildUrl from "./buildUrl"
+import { endpoints } from "./endpoints"
 import sanitizeObject from "./sanitizeObject"
 
 export type User = {
@@ -32,36 +47,29 @@ export type UserFilters = {
 }
 export type Page<T> = { items: T[]; total: number }
 
-export const userKeys = {
-  all: ["users"] as const,
-  lists: () => [...userKeys.all, "list"] as const,
-  list: (filters: UserFilters) =>
-    [...userKeys.lists(), sanitizeObject(filters)] as const,
-  details: () => [...userKeys.all, "detail"] as const,
-  detail: (id: string) => [...userKeys.details(), id] as const,
-}
-
-async function request<T>(url: string, init?: RequestInit): Promise<T> {
+export async function request<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, init)
   if (!response.ok) throw new Error(`HTTP ${response.status}`)
   return response.json() as Promise<T>
 }
 
-export const usersQuery = (filters: UserFilters) =>
-  queryOptions({
-    queryKey: userKeys.list(filters),
+/** Key: [endpoint, params]. Same params in any order → same cache entry. */
+export const usersQuery = (filters: UserFilters) => {
+  const params = sanitizeObject(filters)
+  return queryOptions({
+    queryKey: [endpoints.users.list, params],
     queryFn: ({ signal }) =>
-      request<Page<User>>(buildUrl("/api/users", sanitizeObject(filters)), {
-        signal,
-      }),
+      request<Page<User>>(buildUrl(endpoints.users.list, params), { signal }),
     // Keeps the previous page on screen while the next one loads.
     placeholderData: keepPreviousData,
   })
+}
 
 export const userQuery = (id: string) =>
   queryOptions({
-    queryKey: userKeys.detail(id),
-    queryFn: ({ signal }) => request<User>(`/api/users/${id}`, { signal }),
+    queryKey: [endpoints.users.detail(id)],
+    queryFn: ({ signal }) =>
+      request<User>(endpoints.users.detail(id), { signal }),
   })
 ```
 
@@ -72,5 +80,6 @@ export const userQuery = (id: string) =>
 const { data } = useQuery(usersQuery({ search, page }))
 await queryClient.prefetchQuery(userQuery(id))
 queryClient.setQueryData(userQuery(id).queryKey, user) // typed as User
-queryClient.invalidateQueries({ queryKey: userKeys.lists() })
+// Every list, any filter and page:
+queryClient.invalidateQueries({ queryKey: [endpoints.users.list] })
 ```

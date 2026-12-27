@@ -15,6 +15,7 @@ tags: [TanStack Query, React]
 ```ts
 import { infiniteQueryOptions, type InfiniteData } from "@tanstack/react-query"
 
+import { endpoints } from "./endpoints"
 import type { User } from "./users.queries"
 
 type CursorPage = { items: User[]; nextCursor: string | null }
@@ -29,12 +30,15 @@ function flattenUsers(data: InfiniteData<CursorPage, string | null>): User[] {
 
 export const usersInfiniteQuery = (search = "") =>
   infiniteQueryOptions({
-    queryKey: ["users", "infinite", search],
+    // Under the list endpoint: invalidating [endpoints.users.list] refreshes it too.
+    queryKey: [endpoints.users.list, "infinite", search],
     initialPageParam: null as string | null,
     queryFn: async ({ pageParam, signal }): Promise<CursorPage> => {
       const params = new URLSearchParams({ search })
       if (pageParam) params.set("cursor", pageParam)
-      const response = await fetch(`/api/users?${params}`, { signal })
+      const response = await fetch(`${endpoints.users.list}?${params}`, {
+        signal,
+      })
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
       return response.json()
     },

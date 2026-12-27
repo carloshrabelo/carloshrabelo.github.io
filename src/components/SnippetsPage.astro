@@ -347,6 +347,11 @@ const sections = snippetSections
     gap: 1.5rem;
     min-width: 0;
   }
+  /* A dashed line between sections, like the one under the intro. */
+  .group + .group {
+    padding-top: 1.5rem;
+    border-top: 1px dashed var(--color-divider);
+  }
   .group-title {
     margin: 0.5rem 0 -0.5rem;
     font-size: 1.125em;

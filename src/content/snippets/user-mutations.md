@@ -15,25 +15,23 @@ tags: [TanStack Query, TypeScript]
 ```ts
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 
-import { userKeys, userQuery, type User } from "./users.queries"
+import { endpoints } from "./endpoints"
+import { request, userQuery, type User } from "./users.queries"
 
 export function useCreateUser() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (input: Omit<User, "id" | "status">) => {
-      const response = await fetch("/api/users", {
+    mutationFn: (input: Omit<User, "id" | "status">) =>
+      request<User>(endpoints.users.list, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(input),
-      })
-      if (!response.ok) throw new Error(`HTTP ${response.status}`)
-      return (await response.json()) as User
-    },
+      }),
     onSuccess: (user) => {
       // The details page opens without another request…
       queryClient.setQueryData(userQuery(user.id).queryKey, user)
       // …and every list (any filter, any page) refetches when it is next shown.
-      return queryClient.invalidateQueries({ queryKey: userKeys.lists() })
+      return queryClient.invalidateQueries({ queryKey: [endpoints.users.list] })
     },
   })
 }
@@ -44,22 +42,21 @@ export function useCreateUser() {
 ```ts
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 
-import { userKeys, userQuery, type User } from "./users.queries"
+import { endpoints } from "./endpoints"
+import { request, userQuery, type User } from "./users.queries"
 
 type Changes = Partial<Omit<User, "id">> & { id: string }
 
 export function useUpdateUser() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async ({ id, ...changes }: Changes) => {
-      const response = await fetch(`/api/users/${id}`, {
+    // Same address as the detail query: endpoints.users.detail(id).
+    mutationFn: ({ id, ...changes }: Changes) =>
+      request<User>(endpoints.users.detail(id), {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(changes),
-      })
-      if (!response.ok) throw new Error(`HTTP ${response.status}`)
-      return (await response.json()) as User
-    },
+      }),
     onMutate: async ({ id, ...changes }) => {
       const { queryKey } = userQuery(id)
       // A request already in flight would overwrite the optimistic value.
@@ -76,7 +73,7 @@ export function useUpdateUser() {
     onSettled: (_data, _error, { id }) =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: userQuery(id).queryKey }),
-        queryClient.invalidateQueries({ queryKey: userKeys.lists() }),
+        queryClient.invalidateQueries({ queryKey: [endpoints.users.list] }),
       ]),
   })
 }

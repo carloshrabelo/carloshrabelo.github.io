@@ -17,6 +17,8 @@ import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persist
 import { QueryClient } from "@tanstack/react-query"
 import type { PersistQueryClientOptions } from "@tanstack/react-query-persist-client"
 
+import { endpoints } from "./endpoints"
+
 const MAX_AGE = 24 * 60 * 60_000 // 1 day
 
 export const queryClient = new QueryClient({
